@@ -360,7 +360,8 @@ table.fge td.neg{color:var(--teal-d);font-weight:700;font-family:var(--mono)}
 @media(max-width:900px){.comp-grid{grid-template-columns:minmax(0,1fr)}}
 /* cite */
 .cite-grid{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,.8fr);gap:26px;align-items:start}
-.bib{position:relative;background:var(--ink2);border:1px solid var(--lt-line);border-radius:14px;padding:22px 24px;font-family:var(--mono);font-size:12.5px;line-height:1.8;color:#c8d4e6;overflow-x:auto;white-space:pre-wrap}
+.bib{position:relative;background:var(--ink2);border:1px solid var(--lt-line);border-radius:14px;padding:22px 24px;font-family:var(--mono);font-size:12.5px;line-height:1.8;color:#c8d4e6;overflow-x:auto}
+.bib .bl{display:block;white-space:pre}
 .bib .k{color:#5fd0c5}.bib .v{color:#f0be49}
 .copy-btn{position:absolute;top:12px;right:12px;background:var(--gold);color:var(--ink);border:none;border-radius:8px;padding:7px 13px;font-size:12px;font-weight:700;transition:transform .15s,background .15s}
 .copy-btn:hover{transform:translateY(-1px);background:#f0be49}
@@ -744,13 +745,7 @@ K = top-K indices by s_j                        <span class="g"># K DISTINCT pre
     <div class="sec-head rv"><span class="sec-no">08</span><h2>Citation &amp; resources</h2></div>
     <p class="sec-lede rv">If BOSS informs your work on test-time scaling, verification, or compositional generation, please cite the paper.</p>
     <div class="cite-grid">
-      <div class="bib rv dark-scroll" id="bibblock"><button class="copy-btn" id="bib-copy" type="button">Copy</button><span class="k">@inproceedings</span>{tang2027boss,
-  <span class="k">title</span>     = <span class="v">{When Does Test-Time Compute Help? Diversity-Preserving Search
-               for Compositional Image Generation}</span>,
-  <span class="k">author</span>    = <span class="v">{Tang, Chao}</span>,
-  <span class="k">booktitle</span> = <span class="v">{Proceedings of the AAAI Conference on Artificial Intelligence}</span>,
-  <span class="k">year</span>      = <span class="v">{2027}</span>
-}</div>
+      <div class="bib rv dark-scroll" id="bibblock"><button class="copy-btn" id="bib-copy" type="button">Copy</button><span class="bl"><span class="k">@inproceedings</span>{tang2027boss,</span><span class="bl">  <span class="k">title</span>     = <span class="v">{When Does Test-Time Compute Help? Diversity-Preserving Search</span></span><span class="bl"><span class="v">               for Compositional Image Generation}</span>,</span><span class="bl">  <span class="k">author</span>    = <span class="v">{Tang, Chao}</span>,</span><span class="bl">  <span class="k">booktitle</span> = <span class="v">{AAAI}</span>,</span><span class="bl">  <span class="k">year</span>      = <span class="v">{2027}</span></span><span class="bl">}</span></div>
       <div class="link-cards rv" style="--d:.1s">
         <a class="lc" href="assets/papers/boss_aaai2027.pdf"><span class="ic">▤</span><span><b>Camera-ready paper</b><span>AAAI 2027 · 9 pages</span></span><span class="arr">→</span></a>
         <a class="lc" href="assets/papers/boss_extended.pdf"><span class="ic">▦</span><span><b>Extended version</b><span>Appendices A–F · independence protocol, second judge, compute</span></span><span class="arr">→</span></a>
@@ -827,7 +822,7 @@ const BIB = `@inproceedings{tang2027boss,
   title     = {When Does Test-Time Compute Help? Diversity-Preserving Search
                for Compositional Image Generation},
   author    = {Tang, Chao},
-  booktitle = {Proceedings of the AAAI Conference on Artificial Intelligence},
+  booktitle = {AAAI},
   year      = {2027}
 }`;
 const BASINS = ["#17a398","#e4573d","#e3a92c","#7a6ff0","#3e6fa7","#2f9e6e"];
