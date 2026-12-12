@@ -1,0 +1,1339 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BOSS — Best-of-N with Suffix Search | AAAI 2027</title>
+<meta name="description" content="BOSS: diversity-preserving test-time search for compositional image generation. AAAI 2027. 17% less compute than Best-of-16, +8.0 pp on independently defined hard prompts.">
+<meta property="og:title" content="BOSS — Best-of-N with Suffix Search">
+<meta property="og:description" content="When Does Test-Time Compute Help? Diversity-Preserving Search for Compositional Image Generation. AAAI 2027.">
+<meta property="og:image" content="https://tangc03.github.io/BOSS.github.io/assets/figures/method.png">
+<meta property="og:type" content="website">
+<link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#0d1524; --ink2:#12203a; --ink3:#1a2b47;
+  --paper:#f6f4ee; --surface:#fffdf8; --cool:#eef1f6; --cool2:#e4e9f2;
+  --slate:#5b7ba6; --blue:#3e6fa7; --teal:#17a398; --teal-d:#0e7c72;
+  --coral:#e4573d; --coral-d:#bf4028; --gold:#e3a92c; --gold-d:#9c7208;
+  --violet:#7a6ff0; --ok:#2f9e6e; --warn:#b07f10; --danger:#c93b3b; --info:#3e6fa7;
+  --text:#1c2434; --muted:#57617a; --line:#ddd8cc; --line-cool:#ccd4e2;
+  --lt:#f2f5fa; --lt-muted:#a9b8d0; --lt-line:#2c3d5c;
+  --disp:'Space Grotesk',system-ui,sans-serif;
+  --body:'Inter',system-ui,sans-serif;
+  --mono:'JetBrains Mono',ui-monospace,Consolas,monospace;
+  --nav-h:64px;
+  --shadow:0 10px 30px -12px rgba(13,21,36,.25);
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:calc(var(--nav-h) + 14px)}
+body{font-family:var(--body);background:var(--paper);color:var(--text);line-height:1.65;overflow-x:hidden}
+body::after{content:"";position:fixed;inset:0;z-index:2000;pointer-events:none;opacity:.05;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)'/%3E%3C/svg%3E")}
+::selection{background:var(--gold);color:var(--ink)}
+/* scrollbar in the artifact's own language */
+html{scrollbar-color:var(--slate) var(--cool2);scrollbar-width:thin}
+::-webkit-scrollbar{width:11px;height:11px}
+::-webkit-scrollbar-track{background:var(--cool2)}
+::-webkit-scrollbar-thumb{background:var(--slate);border-radius:6px;border:2px solid var(--cool2)}
+::-webkit-scrollbar-thumb:hover{background:var(--teal)}
+.dark-scroll::-webkit-scrollbar-track{background:var(--ink2)}
+.dark-scroll::-webkit-scrollbar-thumb{border-color:var(--ink2)}
+img{max-width:100%;display:block}
+a{color:var(--blue)}
+button{font-family:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px;border-radius:4px}
+h1,h2,h3,.disp{font-family:var(--disp)}
+.mono{font-family:var(--mono)}
+.wrap{max-width:1180px;margin:0 auto;padding:0 28px}
+/* ---------------- nav ---------------- */
+nav{position:fixed;top:0;left:0;right:0;height:var(--nav-h);z-index:1000;
+  background:rgba(13,21,36,.86);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+  border-bottom:1px solid var(--lt-line)}
+.nav-in{max-width:1240px;margin:0 auto;height:100%;display:flex;align-items:center;gap:20px;padding:0 24px}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--lt);font-family:var(--disp);font-weight:700;font-size:20px;letter-spacing:1px}
+.brand .tokens{display:grid;grid-template-columns:repeat(2,9px);gap:2px}
+.brand .tokens i{width:9px;height:9px;border-radius:2px;display:block}
+.brand .tokens i:nth-child(1){background:var(--slate)}.brand .tokens i:nth-child(2){background:var(--teal)}
+.brand .tokens i:nth-child(3){background:var(--coral)}.brand .tokens i:nth-child(4){background:var(--gold)}
+.nav-links{display:flex;gap:2px;margin-left:auto;align-items:center}
+.nav-links a{color:var(--lt-muted);text-decoration:none;font-size:13.5px;font-weight:500;padding:8px 11px;border-radius:8px;position:relative;transition:color .2s,background .2s}
+.nav-links a:hover{color:var(--lt);background:rgba(91,123,166,.18)}
+.nav-links a.active{color:var(--gold)}
+.nav-links a.active::after{content:"";position:absolute;left:11px;right:11px;bottom:2px;height:2px;border-radius:2px;background:var(--gold)}
+.nav-gh{margin-left:10px;display:inline-flex;align-items:center;gap:8px;background:var(--gold);color:var(--ink);font-weight:700;font-size:13.5px;text-decoration:none;padding:8px 15px;border-radius:9px;transition:transform .15s,box-shadow .15s}
+.nav-gh:hover{transform:translateY(-1px);box-shadow:0 6px 18px -6px rgba(227,169,44,.7)}
+.burger{display:none;margin-left:auto;background:none;border:1px solid var(--lt-line);border-radius:8px;color:var(--lt);width:40px;height:38px;font-size:18px}
+@media(max-width:960px){
+  .nav-links{position:fixed;top:var(--nav-h);left:0;right:0;flex-direction:column;align-items:stretch;background:rgba(13,21,36,.97);padding:14px 20px 20px;gap:4px;border-bottom:1px solid var(--lt-line);display:none}
+  .nav-links.open{display:flex}
+  .nav-links a{padding:12px}
+  .burger{display:block}
+  .nav-gh{margin-left:0}
+}
+/* ---------------- hero ---------------- */
+header{position:relative;background:var(--ink);color:var(--lt);min-height:100svh;display:flex;align-items:center;overflow:hidden;padding:calc(var(--nav-h) + 40px) 0 96px}
+#tokencanvas{position:absolute;inset:0;width:100%;height:100%}
+.blob{position:absolute;border-radius:50%;filter:blur(70px);opacity:.5;will-change:transform}
+.blob.b1{width:52vw;height:52vw;right:-14vw;top:-18vw;background:radial-gradient(circle at 40% 40%,rgba(23,163,152,.55),transparent 65%);animation:drift1 21s ease-in-out infinite alternate}
+.blob.b2{width:44vw;height:44vw;left:-12vw;bottom:-16vw;background:radial-gradient(circle at 60% 40%,rgba(228,87,61,.42),transparent 65%);animation:drift2 26s ease-in-out infinite alternate}
+.blob.b3{width:30vw;height:30vw;right:16vw;bottom:-8vw;background:radial-gradient(circle at 50% 50%,rgba(227,169,44,.34),transparent 65%);animation:drift1 17s ease-in-out infinite alternate-reverse}
+@keyframes drift1{from{transform:translate(0,0) scale(1)}to{transform:translate(-6vw,5vh) scale(1.12)}}
+@keyframes drift2{from{transform:translate(0,0) scale(1.05)}to{transform:translate(5vw,-4vh) scale(.95)}}
+.hero-in{position:relative;z-index:2}
+.venue{display:inline-flex;align-items:center;gap:10px;border:1px solid rgba(23,163,152,.55);background:rgba(23,163,152,.12);color:#5fd0c5;border-radius:999px;padding:7px 16px;font-size:12.5px;font-weight:600;letter-spacing:2.2px;text-transform:uppercase}
+.venue i{width:7px;height:7px;border-radius:50%;background:var(--teal);box-shadow:0 0 10px var(--teal);animation:pulse 2.4s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.35}}
+header h1{font-size:clamp(34px,5.2vw,62px);line-height:1.08;font-weight:700;margin:26px 0 10px;max-width:19ch;letter-spacing:-.5px}
+header h1 .grad{background:linear-gradient(92deg,var(--gold) 10%,var(--coral) 55%,var(--teal) 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero-sub{font-size:clamp(16px,2vw,21px);color:var(--lt-muted);max-width:62ch;font-weight:400}
+.hero-sub b{color:var(--lt);font-weight:600}
+.authors{margin:22px 0 4px;font-size:16px;color:var(--lt)}
+.authors a{color:#5fd0c5;text-decoration:none;border-bottom:1px dotted rgba(95,208,197,.6)}
+.affil{color:var(--lt-muted);font-size:14px}
+.hero-cta{display:flex;flex-wrap:wrap;gap:12px;margin:30px 0 26px}
+.btn{display:inline-flex;align-items:center;gap:9px;border-radius:11px;padding:12px 20px;font-size:14.5px;font-weight:600;text-decoration:none;border:1px solid transparent;transition:transform .16s,box-shadow .16s,background .16s,border-color .16s}
+.btn:hover{transform:translateY(-2px)}
+.btn:active{transform:translateY(0)}
+.btn.gold{background:var(--gold);color:var(--ink);box-shadow:0 8px 24px -10px rgba(227,169,44,.8)}
+.btn.gold:hover{box-shadow:0 12px 30px -10px rgba(227,169,44,.95)}
+.btn.line{border-color:var(--lt-line);color:var(--lt);background:rgba(26,43,71,.5)}
+.btn.line:hover{border-color:var(--slate);background:rgba(46,68,105,.6)}
+.btn.ghost{color:#5fd0c5;border-color:rgba(23,163,152,.5);background:rgba(23,163,152,.08)}
+.btn.ghost:hover{background:rgba(23,163,152,.18)}
+.hero-stats{display:flex;flex-wrap:wrap;gap:10px}
+.hstat{border:1px solid var(--lt-line);background:rgba(18,32,58,.62);backdrop-filter:blur(6px);border-radius:12px;padding:10px 16px;display:flex;align-items:baseline;gap:9px}
+.hstat b{font-family:var(--disp);font-size:21px;font-weight:700}
+.hstat span{font-size:12.5px;color:var(--lt-muted)}
+.hstat.t b{color:#5fd0c5}.hstat.g b{color:#f0be49}.hstat.c b{color:#f0937e}.hstat.v b{color:#a89ffb}
+.scroll-cue{position:absolute;left:50%;bottom:22px;transform:translateX(-50%);z-index:2;color:var(--lt-muted);font-size:11px;letter-spacing:2.5px;text-transform:uppercase;display:flex;flex-direction:column;align-items:center;gap:6px;text-decoration:none}
+.scroll-cue i{width:1px;height:34px;background:linear-gradient(var(--gold),transparent);animation:cue 1.8s infinite}
+@keyframes cue{0%{transform:scaleY(0);transform-origin:top}45%{transform:scaleY(1);transform-origin:top}55%{transform:scaleY(1);transform-origin:bottom}100%{transform:scaleY(0);transform-origin:bottom}}
+/* ---------------- sections ---------------- */
+section{padding:92px 0;position:relative}
+.sec-head{display:flex;align-items:baseline;gap:16px;margin-bottom:14px;flex-wrap:wrap}
+.sec-no{font-family:var(--mono);font-size:13px;font-weight:600;color:var(--teal-d);letter-spacing:2px}
+section h2{font-size:clamp(26px,3.4vw,40px);font-weight:700;letter-spacing:-.4px;line-height:1.15}
+.sec-lede{color:var(--muted);max-width:78ch;font-size:16.5px;margin-bottom:38px}
+.dark{background:var(--ink);color:var(--lt)}
+.dark .sec-no{color:#5fd0c5}
+.dark .sec-lede{color:var(--lt-muted)}
+.coolbg{background:var(--cool)}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow)}
+.dark .card{background:var(--ink2);border-color:var(--lt-line);box-shadow:0 14px 40px -18px rgba(0,0,0,.7)}
+figure.fig{margin:0}
+figure.fig img{border-radius:14px;border:1px solid var(--line);background:#fff;width:100%;height:auto}
+figure.fig figcaption{font-size:13px;color:var(--muted);margin-top:12px;line-height:1.6}
+.dark figure.fig img{border-color:var(--lt-line)}
+.dark figure.fig figcaption{color:var(--lt-muted)}
+.rv{opacity:0;transform:translateY(26px);transition:opacity .7s ease,transform .7s cubic-bezier(.2,.7,.2,1);transition-delay:var(--d,0s)}
+.rv.in{opacity:1;transform:none}
+@media(prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  .rv{opacity:1;transform:none;transition:none}
+  .blob,.scroll-cue i,.venue i{animation:none}
+}
+/* overview */
+.ov-grid{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,.9fr);gap:34px;align-items:start}
+.ov-grid .abstract{font-size:17px}
+.ov-grid .abstract p+p{margin-top:14px}
+.ov-grid .abstract .hl{background:linear-gradient(transparent 62%,rgba(227,169,44,.45) 62%);font-weight:600}
+.glance{padding:24px 24px 10px;position:sticky;top:calc(var(--nav-h) + 20px)}
+.glance h3{font-size:15px;letter-spacing:1.6px;text-transform:uppercase;color:var(--teal-d);margin-bottom:14px}
+.glance dl div{display:flex;justify-content:space-between;gap:14px;padding:10px 0;border-top:1px dashed var(--line)}
+.glance dt{color:var(--muted);font-size:13.5px}
+.glance dd{font-weight:600;font-size:13.5px;text-align:right}
+.tldr{margin-top:22px;border-left:4px solid var(--gold);background:rgba(227,169,44,.1);border-radius:0 12px 12px 0;padding:16px 20px;font-size:15px}
+@media(max-width:900px){.ov-grid{grid-template-columns:minmax(0,1fr)}.glance{position:static}}
+/* pitfalls */
+.pit-grid{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,.85fr);gap:26px;align-items:start}
+.chart-card{padding:22px}
+.chart-card h3{font-size:17px;margin-bottom:4px}
+.chart-card .sub{font-size:13px;color:var(--muted);margin-bottom:14px}
+.legend{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}
+.lg{display:inline-flex;align-items:center;gap:7px;border:1px solid var(--line-cool);background:#fff;border-radius:999px;padding:5px 12px;font-size:12px;font-weight:600;color:var(--text);transition:opacity .2s,transform .15s}
+.lg:hover{transform:translateY(-1px)}
+.lg[aria-pressed="false"]{opacity:.38}
+.lg i{width:12px;height:12px;border-radius:3px;display:block}
+.chart-wrap{position:relative}
+.chart-wrap svg{width:100%;height:auto;display:block}
+.tip{position:absolute;pointer-events:none;background:var(--ink);color:var(--lt);border:1px solid var(--lt-line);border-radius:10px;padding:9px 12px;font-size:12px;line-height:1.5;opacity:0;transition:opacity .15s;max-width:230px;z-index:5;box-shadow:0 8px 22px -8px rgba(0,0,0,.5)}
+.tip b{color:#f0be49}
+.tip.show{opacity:1}
+.pit-cards{display:flex;flex-direction:column;gap:18px}
+.pit{padding:22px;border-top:4px solid var(--coral);position:relative;overflow:hidden}
+.pit.teal{border-top-color:var(--teal)}
+.pit h3{font-size:19px;display:flex;align-items:center;gap:10px}
+.pit h3 .tag{font-family:var(--mono);font-size:11px;font-weight:600;letter-spacing:1px;color:#fff;background:var(--coral);border-radius:6px;padding:3px 8px}
+.pit.teal h3 .tag{background:var(--teal)}
+.pit p{font-size:14px;color:var(--muted);margin-top:8px}
+.pit .big{font-family:var(--disp);font-size:34px;font-weight:700;color:var(--coral-d);margin-top:10px;line-height:1}
+.pit.teal .big{color:var(--teal-d)}
+.pit .big small{font-size:13px;font-family:var(--body);font-weight:500;color:var(--muted);display:block;margin-top:6px;line-height:1.5}
+.pit table{width:100%;border-collapse:collapse;margin-top:14px;font-size:12.5px}
+.pit th,.pit td{padding:6px 8px;text-align:right;border-top:1px solid var(--line)}
+.pit th:first-child,.pit td:first-child{text-align:left}
+.pit th{color:var(--muted);font-weight:600}
+.pit td.bad{color:var(--danger);font-weight:700}
+.pit td.good{color:var(--ok);font-weight:700}
+@media(max-width:980px){.pit-grid{grid-template-columns:minmax(0,1fr)}}
+/* method */
+.phase-cards{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px;margin:30px 0}
+.phase{padding:22px;position:relative}
+.phase .pno{font-family:var(--mono);font-size:12px;font-weight:600;letter-spacing:2px;color:#fff;background:var(--slate);border-radius:6px;padding:3px 9px;display:inline-block;margin-bottom:10px}
+.phase.p2 .pno{background:var(--teal)}
+.phase h3{font-size:18px;margin-bottom:8px}
+.phase p{font-size:14px;color:var(--muted)}
+.phase .strip{display:flex;gap:3px;margin-top:16px}
+.phase .strip i{height:14px;flex:1;border-radius:3px;background:var(--slate);opacity:.75}
+.phase.p2 .strip i.pre{background:var(--teal);opacity:1}
+.phase.p2 .strip i.suf{background:var(--teal);opacity:.4}
+.algo{margin:8px 0 34px;padding:24px 26px;font-family:var(--mono);font-size:13px;line-height:1.9;overflow-x:auto;background:var(--ink);color:#c8d4e6;border-radius:14px;border:1px solid var(--lt-line)}
+.algo .c{color:#6d84a8}.algo .k{color:#5fd0c5}.algo .g{color:#f0be49}.algo .r{color:#f0937e}
+@media(max-width:800px){.phase-cards{grid-template-columns:minmax(0,1fr)}}
+/* explorer */
+.explorer{display:grid;grid-template-columns:330px minmax(0,1fr);gap:0;overflow:hidden}
+.ex-controls{background:var(--ink2);color:var(--lt);padding:26px 24px;border-right:1px solid var(--lt-line)}
+.ex-controls h3{font-size:16px;display:flex;align-items:center;gap:9px;margin-bottom:4px}
+.ex-controls h3 i{width:9px;height:9px;border-radius:50%;background:var(--gold);box-shadow:0 0 9px var(--gold)}
+.ex-controls .hint{font-size:12px;color:var(--lt-muted);margin-bottom:18px}
+.ctl{margin-bottom:15px}
+.ctl label{display:flex;justify-content:space-between;font-size:12.5px;font-weight:600;color:var(--lt-muted);margin-bottom:6px;letter-spacing:.4px}
+.ctl label output{color:#f0be49;font-family:var(--mono);font-weight:600}
+.ctl input[type=range]{width:100%;appearance:none;-webkit-appearance:none;height:6px;border-radius:3px;background:linear-gradient(90deg,var(--teal) var(--fill,50%),var(--ink3) var(--fill,50%));outline-offset:4px}
+.ctl input[type=range]::-webkit-slider-thumb{appearance:none;-webkit-appearance:none;width:18px;height:18px;border-radius:50%;background:var(--gold);border:3px solid var(--ink);box-shadow:0 0 0 1px var(--gold),0 2px 8px rgba(0,0,0,.5);cursor:grab;transition:transform .12s}
+.ctl input[type=range]::-webkit-slider-thumb:hover{transform:scale(1.15)}
+.ctl input[type=range]::-moz-range-thumb{width:14px;height:14px;border-radius:50%;background:var(--gold);border:3px solid var(--ink);box-shadow:0 0 0 1px var(--gold);cursor:grab}
+.ctl select{width:100%;background:var(--ink3);color:var(--lt);border:1px solid var(--lt-line);border-radius:9px;padding:9px 10px;font-size:13px;font-family:inherit}
+.ctl-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.switch{display:flex;align-items:center;justify-content:space-between;font-size:12.5px;font-weight:600;color:var(--lt-muted);margin:4px 0 16px}
+.switch input{position:absolute;opacity:0;width:0;height:0}
+.switch .tr{width:42px;height:23px;border-radius:999px;background:var(--ink3);border:1px solid var(--lt-line);position:relative;transition:background .2s;flex:none;cursor:pointer}
+.switch .tr::after{content:"";position:absolute;top:2px;left:2px;width:17px;height:17px;border-radius:50%;background:var(--lt-muted);transition:transform .2s,background .2s}
+.switch input:checked+.tr{background:var(--teal-d)}
+.switch input:checked+.tr::after{transform:translateX(19px);background:#fff}
+.switch input:focus-visible+.tr{outline:3px solid var(--gold);outline-offset:2px}
+.ex-btns{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:9px}
+.ex-btns button{border-radius:9px;padding:9px 8px;font-size:12.5px;font-weight:600;border:1px solid var(--lt-line);background:var(--ink3);color:var(--lt);transition:background .15s,transform .12s}
+.ex-btns button:hover{background:#243a5e;transform:translateY(-1px)}
+.ex-btns button.wide{grid-column:1/-1;background:var(--gold);color:var(--ink);border-color:var(--gold)}
+.ex-btns button.wide:hover{background:#f0be49}
+.ex-viz{padding:24px 26px;background:var(--surface)}
+.ex-read{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:18px}
+.read{border:1px solid var(--line);border-radius:12px;padding:12px 14px;background:#fff}
+.read .v{font-family:var(--disp);font-size:26px;font-weight:700;line-height:1.1}
+.read .l{font-size:11.5px;color:var(--muted);letter-spacing:.4px;text-transform:uppercase;font-weight:600;margin-top:3px}
+.read.gold .v{color:var(--gold-d)}.read.teal .v{color:var(--teal-d)}.read.coral .v{color:var(--coral-d)}.read.blue .v{color:var(--blue)}
+.ex-formula{font-family:var(--mono);font-size:12.5px;color:var(--muted);background:var(--cool);border:1px dashed var(--line-cool);border-radius:9px;padding:9px 13px;margin-bottom:16px;overflow-x:auto;white-space:nowrap;max-width:100%}
+.ex-formula b{color:var(--gold-d)}
+#exsvg{width:100%;height:auto;display:block}
+.ex-bars{margin-top:18px;display:flex;flex-direction:column;gap:8px}
+.ex-bar{display:grid;grid-template-columns:110px minmax(0,1fr) 74px;align-items:center;gap:12px;font-size:12.5px}
+.ex-bar .track{height:14px;background:var(--cool2);border-radius:7px;overflow:hidden}
+.ex-bar .fill{display:block;height:100%;border-radius:7px;transition:width .45s cubic-bezier(.2,.7,.2,1)}
+.ex-bar .val{font-family:var(--mono);font-weight:600;text-align:right}
+.ex-note{font-size:12px;color:var(--muted);margin-top:14px}
+@media(max-width:980px){.explorer{grid-template-columns:minmax(0,1fr)}.ex-controls{border-right:none;border-bottom:1px solid var(--lt-line)}.ex-read{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+/* results */
+.tabs{display:flex;gap:9px;flex-wrap:wrap;margin-bottom:22px}
+.tab{border:1px solid var(--lt-line);background:var(--ink2);color:var(--lt-muted);border-radius:11px;padding:10px 18px;font-size:14px;font-weight:600;transition:all .18s}
+.tab:hover{color:var(--lt);border-color:var(--slate)}
+.tab[aria-selected="true"]{background:var(--gold);color:var(--ink);border-color:var(--gold);box-shadow:0 6px 20px -8px rgba(227,169,44,.8)}
+.table-wrap{overflow-x:auto;border-radius:14px;border:1px solid var(--lt-line)}
+table.res{width:100%;border-collapse:collapse;font-size:14px;min-width:760px;background:var(--ink2)}
+table.res th{font-family:var(--mono);font-size:11.5px;letter-spacing:1.2px;text-transform:uppercase;color:var(--lt-muted);text-align:right;padding:14px 16px;border-bottom:1px solid var(--lt-line);background:var(--ink3)}
+table.res th:first-child,table.res td:first-child{text-align:left}
+table.res td{padding:13px 16px;text-align:right;border-bottom:1px solid rgba(44,61,92,.5);color:var(--lt)}
+table.res tr:last-child td{border-bottom:none}
+table.res tr.boss td:first-child{box-shadow:inset 3px 0 0 var(--teal)}
+table.res tr.best td:first-child{box-shadow:inset 3px 0 0 var(--gold)}
+table.res tr.best{background:rgba(227,169,44,.09)}
+table.res tr.placebo td{color:var(--lt-muted);font-style:italic}
+table.res td .mname{font-weight:600}
+table.res td .cfg{display:block;font-size:11.5px;color:var(--lt-muted);font-family:var(--mono)}
+.dbar{display:inline-block;vertical-align:middle;width:86px;height:8px;background:var(--ink3);border-radius:4px;margin-right:9px;overflow:hidden}
+.dbar i{display:block;height:100%;background:linear-gradient(90deg,var(--teal),var(--gold));border-radius:4px;transition:width .8s cubic-bezier(.2,.7,.2,1)}
+.dval{font-family:var(--mono);font-weight:600;color:#5fd0c5}
+.res-note{font-size:13px;color:var(--lt-muted);margin-top:14px;max-width:95ch}
+.skill-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin-top:40px}
+.skill{padding:18px}
+.skill h4{font-size:15px;display:flex;justify-content:space-between;align-items:center;margin-bottom:4px}
+.skill h4 span{font-family:var(--mono);font-size:11px;color:var(--teal-d);font-weight:600}
+.skill .srow{margin-top:12px}
+.skill .srow .lab{display:flex;justify-content:space-between;font-size:11.5px;color:var(--muted);font-weight:600;margin-bottom:4px}
+.skill .pair{display:flex;flex-direction:column;gap:3px}
+.skill .bar{height:9px;border-radius:5px;background:var(--cool2);overflow:hidden}
+.skill .bar i{display:block;height:100%;width:0;border-radius:5px;transition:width 1s cubic-bezier(.2,.7,.2,1)}
+.skill .bar.bon i{background:var(--slate)}
+.skill .bar.boss i{background:linear-gradient(90deg,var(--teal),var(--gold))}
+.skill .vals{display:flex;justify-content:space-between;font-family:var(--mono);font-size:11px;color:var(--muted);margin-top:3px}
+.skill .vals b{color:var(--gold-d)}
+.skill-legend{display:flex;gap:18px;font-size:12.5px;color:var(--lt-muted);margin-top:16px;align-items:center}
+.skill-legend i{width:14px;height:9px;border-radius:4px;display:inline-block;margin-right:7px;vertical-align:middle}
+@media(max-width:980px){.skill-grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+@media(max-width:560px){.skill-grid{grid-template-columns:minmax(0,1fr)}}
+/* gallery */
+.gal{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);gap:26px;align-items:stretch}
+.gal-stage{position:relative;border-radius:16px;overflow:hidden;border:1px solid var(--line);background:var(--ink);min-height:420px;box-shadow:var(--shadow)}
+.gal-stage .imgs{position:absolute;inset:0}
+.gal-stage img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .45s ease,transform .6s ease;transform:scale(1.03)}
+.gal-stage img.on{opacity:1;transform:scale(1)}
+.gal-stage.split .imgs{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:2px}
+.gal-stage.split img{position:relative;inset:auto;height:100%;opacity:1;transform:none}
+.gal-chip{position:absolute;top:14px;right:14px;z-index:3;background:rgba(13,21,36,.85);backdrop-filter:blur(6px);border:1px solid var(--lt-line);color:var(--lt);border-radius:10px;padding:7px 13px;font-family:var(--mono);font-size:13px;font-weight:600}
+.gal-chip.ok{border-color:rgba(47,158,110,.7);color:#7fd6ae}
+.gal-chip.mid{border-color:rgba(227,169,44,.7);color:#f0be49}
+.gal-chip.low{border-color:rgba(228,87,61,.7);color:#f0937e}
+.gal-mname{position:absolute;left:14px;bottom:14px;z-index:3;background:rgba(13,21,36,.85);backdrop-filter:blur(6px);border-radius:10px;padding:7px 13px;font-size:13px;font-weight:600;color:var(--lt);border:1px solid var(--lt-line)}
+.gal-mname.ours{border-color:var(--gold);color:#f0be49}
+.gal-splitlabels{position:absolute;inset:auto 0 0 0;display:none;z-index:3}
+.gal-stage.split .gal-splitlabels{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:2px}
+.gal-splitlabels span{background:rgba(13,21,36,.85);color:var(--lt);font-size:12.5px;font-weight:600;padding:8px 12px;text-align:center}
+.gal-splitlabels span.ours{color:#f0be49}
+.gal-side{display:flex;flex-direction:column;gap:16px}
+.gal-casehead{display:flex;align-items:center;gap:12px}
+.gal-casehead .cid{font-family:var(--disp);font-weight:700;font-size:15px;background:var(--ink);color:var(--gold);width:38px;height:38px;border-radius:10px;display:grid;place-items:center;flex:none}
+.gal-casehead .idx{font-family:var(--mono);font-size:12px;color:var(--muted)}
+.gal-nav{margin-left:auto;display:flex;gap:7px}
+.gal-nav button{width:36px;height:36px;border-radius:9px;border:1px solid var(--line);background:#fff;font-size:15px;color:var(--text);transition:all .15s}
+.gal-nav button:hover{background:var(--gold);border-color:var(--gold);color:var(--ink)}
+.gal-prompt{font-family:var(--disp);font-size:clamp(18px,2.2vw,24px);font-weight:600;line-height:1.35;border-left:4px solid var(--gold);padding-left:16px}
+.gal-methods{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.gm{border:1px solid var(--line);background:#fff;border-radius:11px;padding:9px 6px;text-align:center;transition:all .16s}
+.gm:hover{transform:translateY(-2px);box-shadow:var(--shadow)}
+.gm .n{display:block;font-size:12.5px;font-weight:700}
+.gm .s{display:block;font-family:var(--mono);font-size:11.5px;color:var(--muted);margin-top:2px}
+.gm[aria-pressed="true"]{border-color:var(--ink);background:var(--ink);color:var(--lt)}
+.gm[aria-pressed="true"] .s{color:#f0be49}
+.gm.ours[aria-pressed="true"]{background:var(--gold);border-color:var(--gold);color:var(--ink)}
+.gm.ours[aria-pressed="true"] .s{color:var(--ink)}
+.gal-why{padding:18px 20px;font-size:14px;color:var(--muted)}
+.gal-why h4{font-size:13px;letter-spacing:1.4px;text-transform:uppercase;color:var(--teal-d);margin-bottom:8px}
+.gal-tools{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:#fff}
+.seg button{border:none;background:none;padding:8px 14px;font-size:12.5px;font-weight:600;color:var(--muted)}
+.seg button[aria-pressed="true"]{background:var(--ink);color:var(--lt)}
+.gal-dots{display:flex;gap:6px;margin-left:auto}
+.gal-dots button{width:9px;height:9px;border-radius:50%;border:none;background:var(--line-cool);padding:0;transition:all .2s}
+.gal-dots button.on{background:var(--gold);transform:scale(1.35)}
+.gal-kbd{font-size:11.5px;color:var(--muted)}
+.gal-kbd kbd{font-family:var(--mono);border:1px solid var(--line-cool);border-bottom-width:2px;border-radius:5px;background:#fff;padding:1px 6px;font-size:10.5px}
+@media(max-width:900px){.gal{grid-template-columns:minmax(0,1fr)}.gal-stage{min-height:340px}}
+@media(max-width:560px){.gal-methods{grid-template-columns:repeat(2,minmax(0,1fr))}.ex-bar{grid-template-columns:88px minmax(0,1fr) 64px;gap:8px}}
+/* adaptive */
+.ad-grid{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:26px;align-items:start}
+.route{padding:24px}
+.route h3{font-size:16px;margin-bottom:16px}
+.flow{display:flex;flex-direction:column;gap:0;align-items:stretch;font-size:13px}
+.fnode{border:1.5px solid var(--slate);border-radius:11px;padding:11px 14px;background:#fff;font-weight:600;text-align:center}
+.fnode small{display:block;font-weight:400;color:var(--muted);font-size:11.5px}
+.fnode.dec{border-color:var(--gold);background:rgba(227,169,44,.12);border-radius:14px}
+.fnode.exit{border-color:var(--teal);background:rgba(23,163,152,.1)}
+.fnode.full{border-color:var(--coral);background:rgba(228,87,61,.08)}
+.farrow{align-self:center;color:var(--muted);font-size:15px;line-height:1.4;padding:2px 0}
+.fbranch{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;margin-top:4px}
+.fbranch .lab{font-family:var(--mono);font-size:11px;color:var(--muted);text-align:center;margin-bottom:4px}
+.ad-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:20px}
+.adstat{padding:16px;border-top:3px solid var(--teal)}
+.adstat:nth-child(2){border-top-color:var(--gold)}
+.adstat:nth-child(3){border-top-color:var(--coral)}
+.adstat b{font-family:var(--disp);font-size:24px;font-weight:700;display:block;line-height:1.15}
+.adstat span{font-size:12px;color:var(--muted);display:block;margin-top:5px;line-height:1.5}
+@media(max-width:980px){.ad-grid{grid-template-columns:minmax(0,1fr)}.ad-stats{grid-template-columns:minmax(0,1fr)}}
+/* compute */
+.comp-grid{display:grid;grid-template-columns:minmax(0,.95fr) minmax(0,1.05fr);gap:26px;align-items:start}
+.formula-card{padding:26px;background:var(--ink);color:var(--lt);border-radius:16px;border:1px solid var(--lt-line)}
+.formula-card .f{font-family:var(--mono);font-size:clamp(14px,1.7vw,18px);color:#f0be49;margin:14px 0;line-height:1.8}
+.formula-card p{font-size:13.5px;color:var(--lt-muted)}
+.formula-card ul{margin:14px 0 0 18px;font-size:13px;color:var(--lt-muted)}
+.formula-card li{margin-bottom:7px}
+table.fge{width:100%;border-collapse:collapse;font-size:14px;background:var(--surface);border-radius:14px;overflow:hidden;box-shadow:var(--shadow);min-width:520px}
+.fge-wrap{overflow-x:auto;border-radius:14px}
+table.fge th{background:var(--ink);color:var(--lt);font-family:var(--mono);font-size:11.5px;letter-spacing:1.2px;text-transform:uppercase;padding:12px 16px;text-align:right}
+table.fge th:first-child,table.fge td:first-child{text-align:left}
+table.fge td{padding:12px 16px;border-top:1px solid var(--line);text-align:right}
+table.fge tr.hl td{background:rgba(227,169,44,.12);font-weight:600}
+table.fge td.neg{color:var(--teal-d);font-weight:700;font-family:var(--mono)}
+@media(max-width:900px){.comp-grid{grid-template-columns:minmax(0,1fr)}}
+/* cite */
+.cite-grid{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,.8fr);gap:26px;align-items:start}
+.bib{position:relative;background:var(--ink2);border:1px solid var(--lt-line);border-radius:14px;padding:22px 24px;font-family:var(--mono);font-size:12.5px;line-height:1.8;color:#c8d4e6;overflow-x:auto;white-space:pre-wrap}
+.bib .k{color:#5fd0c5}.bib .v{color:#f0be49}
+.copy-btn{position:absolute;top:12px;right:12px;background:var(--gold);color:var(--ink);border:none;border-radius:8px;padding:7px 13px;font-size:12px;font-weight:700;transition:transform .15s,background .15s}
+.copy-btn:hover{transform:translateY(-1px);background:#f0be49}
+.link-cards{display:flex;flex-direction:column;gap:12px}
+.lc{display:flex;align-items:center;gap:14px;padding:16px 18px;text-decoration:none;color:var(--lt);border:1px solid var(--lt-line);border-radius:13px;background:var(--ink2);transition:transform .16s,border-color .16s,background .16s}
+.lc:hover{transform:translateX(4px);border-color:var(--gold);background:var(--ink3)}
+.lc .ic{width:40px;height:40px;border-radius:10px;display:grid;place-items:center;font-size:17px;flex:none;background:rgba(227,169,44,.15);color:#f0be49}
+.lc:nth-child(2) .ic{background:rgba(23,163,152,.15);color:#5fd0c5}
+.lc:nth-child(3) .ic{background:rgba(122,111,240,.18);color:#a89ffb}
+.lc:nth-child(4) .ic{background:rgba(228,87,61,.15);color:#f0937e}
+.lc b{display:block;font-size:14.5px}
+.lc span{display:block;font-size:12px;color:var(--lt-muted)}
+.lc .arr{margin-left:auto;color:var(--lt-muted)}
+@media(max-width:900px){.cite-grid{grid-template-columns:minmax(0,1fr)}}
+footer{background:var(--ink);color:var(--lt-muted);border-top:1px solid var(--lt-line);padding:30px 0;font-size:13px}
+footer .wrap{display:flex;flex-wrap:wrap;gap:14px;align-items:center;justify-content:space-between}
+footer a{color:#5fd0c5;text-decoration:none}
+footer a:hover{text-decoration:underline}
+/* toast */
+#toast{position:fixed;left:50%;bottom:26px;transform:translate(-50%,20px);background:var(--ink);color:var(--lt);border:1px solid var(--gold);border-radius:12px;padding:12px 20px;font-size:13.5px;font-weight:600;z-index:3000;opacity:0;pointer-events:none;transition:opacity .25s,transform .25s;box-shadow:0 14px 40px -12px rgba(0,0,0,.6);display:flex;gap:9px;align-items:center}
+#toast.show{opacity:1;transform:translate(-50%,0)}
+#toast i{color:var(--gold);font-style:normal}
+details.paperfig{margin-top:30px;border:1px solid var(--line);border-radius:14px;background:var(--surface);overflow:hidden}
+details.paperfig summary{cursor:pointer;padding:15px 20px;font-weight:600;font-size:14px;list-style:none;display:flex;align-items:center;gap:10px}
+details.paperfig summary::-webkit-details-marker{display:none}
+details.paperfig summary::before{content:"+";font-family:var(--mono);color:var(--gold-d);font-size:17px;transition:transform .2s}
+details.paperfig[open] summary::before{content:"−"}
+details.paperfig .inner{padding:0 20px 20px}
+figure.fig img{cursor:zoom-in}
+.lightbox{position:fixed;inset:0;z-index:2500;background:rgba(13,21,36,.93);backdrop-filter:blur(5px);display:none;align-items:center;justify-content:center;padding:34px}
+.lightbox.open{display:flex}
+.lightbox img{max-width:min(1240px,94vw);max-height:88vh;border-radius:12px;background:#fff;box-shadow:0 30px 90px -20px rgba(0,0,0,.8)}
+.lightbox button{position:absolute;top:18px;right:22px;width:44px;height:44px;border-radius:12px;border:1px solid var(--lt-line);background:var(--ink2);color:var(--lt);font-size:18px;transition:background .15s}
+.lightbox button:hover{background:var(--coral);border-color:var(--coral)}
+</style>
+</head>
+<body>
+
+<nav aria-label="Primary">
+  <div class="nav-in">
+    <a class="brand" href="#top"><span class="tokens" aria-hidden="true"><i></i><i></i><i></i><i></i></span>BOSS</a>
+    <button class="burger" id="burger" aria-label="Toggle menu" aria-expanded="false">☰</button>
+    <div class="nav-links" id="navlinks">
+      <a href="#overview">Overview</a>
+      <a href="#pitfalls">Pitfalls</a>
+      <a href="#method">Method</a>
+      <a href="#results">Results</a>
+      <a href="#gallery">Gallery</a>
+      <a href="#adaptive">Adaptive</a>
+      <a href="#compute">Compute</a>
+      <a href="#cite">Cite</a>
+      <a class="nav-gh" href="https://github.com/Tangc03/BOSS" target="_blank" rel="noopener">
+        <svg width="15" height="15" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg>
+        Code</a>
+    </div>
+  </div>
+</nav>
+
+<header id="top">
+  <canvas id="tokencanvas" aria-hidden="true"></canvas>
+  <div class="blob b1" aria-hidden="true"></div>
+  <div class="blob b2" aria-hidden="true"></div>
+  <div class="blob b3" aria-hidden="true"></div>
+  <div class="wrap hero-in">
+    <span class="venue"><i></i>AAAI 2027 · Test-Time Compute</span>
+    <h1>When Does Test-Time Compute Help? <span class="grad">Diversity-Preserving Search</span> for Compositional Image Generation</h1>
+    <p class="hero-sub"><b>BOSS — Best-of-N with Suffix Search.</b> Keep Phase&nbsp;1 fully independent, then refine only the suffixes of the top-K <b>distinct</b> prefixes. BoN's diversity, none of tree search's reward hacking — at <b>17% less compute</b> than the baseline it beats.</p>
+    <p class="authors"><a href="mailto:tc_2003@stu.pku.edu.cn">Chao Tang</a></p>
+    <p class="affil">Peking University</p>
+    <div class="hero-cta">
+      <a class="btn gold" href="assets/papers/boss_aaai2027.pdf">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v8h6"/></svg>
+        Camera-Ready Paper</a>
+      <a class="btn line" href="assets/papers/boss_extended.pdf">Extended Version</a>
+      <a class="btn line" href="https://github.com/Tangc03/BOSS" target="_blank" rel="noopener">Code &amp; Benchmark</a>
+      <button class="btn ghost" id="hero-bib" type="button">Copy BibTeX</button>
+    </div>
+    <div class="hero-stats">
+      <div class="hstat t"><b>−17%</b><span>compute vs BoN-16<br>13.3 vs 16.0 FGE</span></div>
+      <div class="hstat g"><b>+8.0 pp</b><span>hard-prompt satisfaction<br>Janus-Pro, p&lt;0.001</span></div>
+      <div class="hstat c"><b>2 pitfalls</b><span>reward hacking &amp;<br>diversity collapse, avoided</span></div>
+      <div class="hstat v"><b>3 models</b><span>Janus-Pro · UniAR-SFT<br>UniAR-RL</span></div>
+    </div>
+  </div>
+  <a class="scroll-cue" href="#overview">scroll<i></i></a>
+</header>
+
+<main>
+<!-- ============ OVERVIEW ============ -->
+<section id="overview">
+  <div class="wrap">
+    <div class="sec-head rv"><span class="sec-no">01</span><h2>More samples, better images? Not always.</h2></div>
+    <p class="sec-lede rv">Unified vision-language models can generate <em>and</em> verify images through self-posed VQA, making the language-model recipe — sample, score, keep the best — tempting for visual generation. On GenEval&nbsp;2 we find it breaks on hard compositional prompts, and we fix it without training anything.</p>
+    <div class="ov-grid">
+      <div class="abstract rv">
+        <p>Test-time compute scaling has proven effective for large language models through repeated sampling and verification. A natural extension is autoregressive visual generation, where unified models like Janus-Pro both generate and verify images via self-posed VQA. However, two pitfalls prevent naive scaling from succeeding here: <span class="hl">reward hacking</span>, where tree-search methods improve self-verifier scores without genuine quality gains under an independent judge, and <span class="hl">diversity collapse</span>, where shared-prefix search concentrates candidates in a narrow region of image space.</p>
+        <p>BOSS preserves Phase-1 sampling diversity through independent generation while applying targeted Phase-2 suffix refinement on promising prefixes. With Qwen-3.5-9B as an external judge, BOSS-16 costs 13.3 full-generation equivalents — 17% less than Best-of-16 — and leaves overall satisfaction unchanged (+0.1&nbsp;pp). On <em>independently defined</em> hard prompts, whose difficulty comes from BoN runs disjoint from both compared methods, BOSS-20 gains <span class="hl">+8.0&nbsp;pp</span> (t=3.4, p&lt;0.001) against a placebo bound of +4.5&nbsp;pp (n.s.); the gain replicates under a second, independently developed judge (+7.7&nbsp;pp, t=3.5) and transfers to two UniAR variants (+8.8&nbsp;pp).</p>
+        <p><b>Adaptive BOSS</b> routes on the Phase-1 self-verifier score, skipping Phase&nbsp;2 on prompts the model already handles well: BOSS quality at 9–25% lower average compute, and a strict Pareto win in the deeper-prefix regime.</p>
+        <div class="tldr"><b>TL;DR —</b> the verifier should <em>select</em>, never <em>steer</em>. Independent sampling keeps K distinct basins alive; suffix refinement exploits AR causality (layout in the prefix, detail in the suffix) at half the token cost.</div>
+      </div>
+      <aside class="card glance rv" style="--d:.12s">
+        <h3>At a glance</h3>
+        <dl>
+          <div><dt>Benchmark</dt><dd>GenEval 2 · 800 prompts</dd></div>
+          <div><dt>Atomic VQA / prompt</dt><dd>6–10 questions</dd></div>
+          <div><dt>Generators + self-verifiers</dt><dd>Janus-Pro 7B · UniAR-SFT · UniAR-RL</dd></div>
+          <div><dt>External judges</dt><dd>Qwen-3.5-9B VL · Ovis-U1-3B</dd></div>
+          <div><dt>Visual tokens / image</dt><dd>576 (Janus) · 900 (UniAR)</dd></div>
+          <div><dt>Main config</dt><dd>N=10, K=3, M=2, t_cut=50%</dd></div>
+          <div><dt>Training required</dt><dd>None — test-time only</dd></div>
+          <div><dt>Release</dt><dd>Code + 800-prompt benchmark</dd></div>
+        </dl>
+      </aside>
+    </div>
+  </div>
+</section>
+
+<!-- ============ PITFALLS ============ -->
+<section id="pitfalls" class="coolbg">
+  <div class="wrap">
+    <div class="sec-head rv"><span class="sec-no">02</span><h2>Two failure modes of naive scaling</h2></div>
+    <p class="sec-lede rv">150 GenEval-2 prompts, Janus-Pro as generator and self-verifier, Qwen-3.5-9B as independent judge. Hover the chart to inspect every operating point; toggle series to isolate the coupling — or its break.</p>
+    <div class="pit-grid">
+      <div class="card chart-card rv">
+        <h3>Reward hacking under increasing search intensity</h3>
+        <p class="sub">Self-verifier vs external judge satisfaction, by total generations. Data: paper Table 1.</p>
+        <div class="legend" id="rh-legend" role="group" aria-label="Toggle chart series"></div>
+        <div class="chart-wrap" id="rh-wrap">
+          <svg id="rh-svg" viewBox="0 0 720 400" role="img" aria-label="Reward hacking curve: BoN self-verifier and judge scores rise together while CSVD breaks the coupling"></svg>
+          <div class="tip" id="rh-tip"></div>
+        </div>
+      </div>
+      <div class="pit-cards">
+        <div class="card pit rv" style="--d:.08s">
+          <h3><span class="tag">PITFALL 1</span>Reward hacking</h3>
+          <p>CSVD's verifier-steered tree raises the proxy reward while true quality falls: the highest Janus score of all methods, yet a Qwen score <em>below</em> BoN-16 — a ranking reversal.</p>
+          <div class="big">−0.69<small>Qwen/Janus improvement ratio of CSVD P=2,K=4 vs BoN-16: Janus +1.3 pp, Qwen −0.9 pp.</small></div>
+          <table aria-label="Reward hacking diagnosis">
+            <tr><th>Method</th><th>Gens</th><th>Janus</th><th>Qwen</th></tr>
+            <tr><td>BoN-16 + rerank</td><td>16</td><td>0.848</td><td class="good">0.696</td></tr>
+            <tr><td>CSVD P=2,K=4</td><td>25</td><td class="good">0.861</td><td class="bad">0.687</td></tr>
+            <tr><td>BOSS (ours)</td><td>16</td><td>0.858</td><td>0.692</td></tr>
+          </table>
+        </div>
+        <div class="card pit teal rv" style="--d:.16s">
+          <h3><span class="tag">PITFALL 2</span>Diversity collapse</h3>
+          <p>Shared-prefix search grows every candidate from one early token sequence: a flawed layout is inherited by every leaf. On hard prompts BoN's own curve is an inverted-U — more candidates only feed overselection.</p>
+          <div class="big">N ≈ 6<small>where hard-prompt BoN performance peaks before degrading; one collapsed basin vs K independent basins.</small></div>
+        </div>
+      </div>
+    </div>
+    <figure class="fig rv" style="margin-top:26px">
+      <img src="assets/figures/diversity_collapse.png" width="1408" height="768" alt="Left: shared-prefix tree search collapses all candidates into one basin. Right: independent generation spreads candidates across separate basins." loading="lazy">
+      <figcaption><b>Diversity collapse.</b> Shared-prefix search (CSVD) packs all candidates into a single collapsed basin; independent generation (BoN and BOSS Phase 1) spreads them across K separate basins, giving suffix search genuinely different starting points to refine.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<!-- ============ METHOD ============ -->
+<section id="method">
+  <div class="wrap">
+    <div class="sec-head rv"><span class="sec-no">03</span><h2>BOSS: select with the verifier, never steer</h2></div>
+    <p class="sec-lede rv">Two phases, four parameters. Phase 1 keeps BoN's independent sampling; Phase 2 branches M new suffixes from each of the top-K distinct prefixes, exploiting AR causality: the prefix carries the global layout, the suffix fills in the detail.</p>
+    <figure class="fig rv">
+      <img src="assets/figures/method.png" width="1376" height="768" alt="Comparison of BoN independent sampling, CSVD verifier-steered tree search, and BOSS two-phase suffix refinement" loading="lazy">
+      <figcaption><b>Three test-time search strategies.</b> BoN: diverse but every candidate must satisfy all constraints in a single roll. CSVD: one collapsed root, verifier steering token-by-token. BOSS: K independent basins, verifier used only to select.</figcaption>
+    </figure>
+    <div class="phase-cards">
+      <div class="card phase rv"><span class="pno">PHASE 1</span>
+        <h3>N independent samples</h3>
+        <p>Full T-token generations from p(· | prompt), no shared prefix. A flawed layout in one sample never contaminates the others. Self-verification scores rank the pool.</p>
+        <div class="strip" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+      </div>
+      <div class="card phase p2 rv" style="--d:.1s"><span class="pno">PHASE 2</span>
+        <h3>K prefixes × M suffixes</h3>
+        <p>Keep the first t_cut tokens of the top-K samples, regenerate only the remaining T − t_cut tokens M times each. Good layout, poor realization? Re-roll the detail, not the image.</p>
+        <div class="strip" aria-hidden="true"><i class="pre"></i><i class="pre"></i><i class="pre"></i><i class="pre"></i><i class="pre"></i><i class="pre"></i><i class="suf"></i><i class="suf"></i><i class="suf"></i><i class="suf"></i><i class="suf"></i><i class="suf"></i></div>
+      </div>
+    </div>
+    <div class="algo rv dark-scroll" tabindex="0" aria-label="BOSS algorithm pseudocode">
+<span class="c"># Phase 1 — diverse independent sampling</span>
+<span class="k">for</span> j = 1..N:   x_j ~ p(· | prompt)            <span class="c"># full T-token generation</span>
+                s_j = self_verify(x_j, {q_i})
+x* = argmax_j s_j
+<span class="c"># Phase 2 — targeted suffix refinement</span>
+K = top-K indices by s_j                        <span class="g"># K DISTINCT prefixes</span>
+<span class="k">for</span> k <span class="k">in</span> K:     p_k = x_k[1 : t_cut]           <span class="c"># prefix = global layout</span>
+  <span class="k">for</span> m = 1..M: x_km ~ p(· | prompt, p_k)    <span class="r"># only T - t_cut tokens</span>
+                <span class="k">if</span> s_km &gt; s*: x* = x_km
+<span class="k">return</span> x*
+    </div>
+
+    <div class="sec-head rv" style="margin-top:44px"><span class="sec-no">03·b</span><h2 style="font-size:clamp(22px,2.6vw,30px)">Configure BOSS live</h2></div>
+    <p class="sec-lede rv" style="margin-bottom:22px">Move the controls: the token flow, generation count and full-generation-equivalent (FGE) cost update instantly, using the paper's conservative Appendix-D accounting. Presets reproduce every named configuration.</p>
+    <div class="card explorer rv">
+      <div class="ex-controls">
+        <h3><i></i>Search configuration</h3>
+        <p class="hint">Applied live · schematic token flow</p>
+        <div class="ctl">
+          <label for="ex-preset">Preset</label>
+          <select id="ex-preset">
+            <option value="boss16" selected>BOSS-16 · K3 M2 · t=50%</option>
+            <option value="boss16alt">BOSS-16 · K2 M3 · t=50%</option>
+            <option value="boss16deep">BOSS-16 · K2 M3 · t=75%</option>
+            <option value="boss20">BOSS-20 · K2 M5 · t=50%</option>
+            <option value="boss12">BOSS-12 · N6 K2 M3 · t=50%</option>
+            <option value="custom">Custom</option>
+          </select>
+        </div>
+        <div class="ctl"><label for="ex-n">Phase-1 samples N <output id="ex-n-o">10</output></label>
+          <input type="range" id="ex-n" min="2" max="16" step="1" value="10"></div>
+        <div class="ctl"><label for="ex-k">Top-K prefixes K <output id="ex-k-o">3</output></label>
+          <input type="range" id="ex-k" min="1" max="6" step="1" value="3"></div>
+        <div class="ctl"><label for="ex-m">Suffix branches M <output id="ex-m-o">2</output></label>
+          <input type="range" id="ex-m" min="1" max="6" step="1" value="2"></div>
+        <div class="ctl"><label for="ex-t">Prefix cut t_cut <output id="ex-t-o">50%</output></label>
+          <input type="range" id="ex-t" min="10" max="90" step="5" value="50"></div>
+        <div class="ctl"><label for="ex-model">Generator / token budget</label>
+          <select id="ex-model">
+            <option value="576" selected>Janus-Pro 7B · T=576</option>
+            <option value="900">UniAR · T=900</option>
+          </select></div>
+        <label class="switch" for="ex-anim">Animate token flow
+          <input type="checkbox" id="ex-anim" checked><span class="tr" aria-hidden="true"></span></label>
+        <div class="ex-btns">
+          <button type="button" id="ex-reset">Reset</button>
+          <button type="button" id="ex-rand">Randomize</button>
+          <button type="button" id="ex-copy" class="wide">Copy configuration (JSON)</button>
+        </div>
+      </div>
+      <div class="ex-viz">
+        <div class="ex-read">
+          <div class="read blue"><div class="v" id="ro-gens">16</div><div class="l">Generations N+K·M</div></div>
+          <div class="read gold"><div class="v" id="ro-fge">13.3</div><div class="l">FGE cost</div></div>
+          <div class="read teal"><div class="v" id="ro-vs">−16.9%</div><div class="l">vs BoN at same gens</div></div>
+          <div class="read coral"><div class="v" id="ro-vs16">−16.9%</div><div class="l">vs BoN-16 (16.0)</div></div>
+        </div>
+        <div class="ex-formula" id="ex-formula"></div>
+        <svg id="exsvg" viewBox="0 0 640 320" role="img" aria-label="Schematic token flow: N independent Phase-1 samples, then K prefixes with M regenerated suffixes each"></svg>
+        <div class="ex-bars" id="ex-bars"></div>
+        <p class="ex-note">Schematic: top-K rows are chosen by self-verifier score at run time. FGE = N + K·M·(1 − t_cut/T) + 0.1·K — prefix KV caches unused, suffixes unbatched, i.e. conservative <em>against</em> BOSS.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ RESULTS ============ -->
+<section id="results" class="dark">
+  <div class="wrap">
+    <div class="sec-head rv"><span class="sec-no">04</span><h2>Hard prompts improve. Overall stays put. Compute drops.</h2></div>
+    <p class="sec-lede rv">Full GenEval 2 (800 prompts), external Qwen-3.5-9B judge. Switch models to see the effect replicate — including on UniAR-RL, whose RL post-training already lifts the BoN-16 baseline highest of the three.</p>
+    <div class="tabs rv" role="tablist" aria-label="Model" id="res-tabs"></div>
+    <div class="table-wrap rv dark-scroll"><table class="res" id="res-table"></table></div>
+    <p class="res-note rv" id="res-note"></p>
+    <div class="skill-grid" id="skill-grid"></div>
+    <div class="skill-legend rv"><span><i style="background:var(--slate)"></i>BoN-16</span><span><i style="background:linear-gradient(90deg,var(--teal),var(--gold))"></i>BOSS-16</span><span>Qwen judge accuracy by VQA skill · ** McNemar p&lt;0.01 · bars animate on reveal</span></div>
+    <figure class="fig rv" style="margin-top:36px">
+      <img src="assets/figures/difficulty_amplifier.png" width="1060" height="520" alt="BOSS improvement versus BoN baseline score: large gains in the partial-success zone, slight degradation on easy prompts" loading="lazy">
+      <figcaption><b>BOSS is a difficulty amplifier.</b> Improvement is almost entirely a function of the BoN baseline: large gains in the partial-success zone (0.2–0.5), slight degradation above 0.7. Atom count alone does not predict where BOSS helps; the independently defined hard subset spans all tiers. Part of the raw relationship is regression to the mean — Appendix A separates it and recovers a smaller, significant effect in the same direction.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<!-- ============ GALLERY ============ -->
+<section id="gallery">
+  <div class="wrap">
+    <div class="sec-head rv"><span class="sec-no">05</span><h2>See the mechanism, case by case</h2></div>
+    <p class="sec-lede rv">Three hard GenEval-2 prompts where BOSS clearly beats BoN-16 under the external judge — each illustrating a different aspect of layout-then-refine. Switch methods, or compare BoN-16 against BOSS-16 side by side.</p>
+    <div class="gal rv">
+      <div class="gal-stage" id="gal-stage">
+        <div class="imgs" id="gal-imgs"></div>
+        <span class="gal-chip" id="gal-chip"></span>
+        <span class="gal-mname" id="gal-mname"></span>
+        <div class="gal-splitlabels" id="gal-splitlabels"><span>BoN-16</span><span class="ours">BOSS-16 (ours)</span></div>
+      </div>
+      <div class="gal-side">
+        <div class="gal-casehead">
+          <span class="cid" id="gal-cid">A</span>
+          <span class="idx" id="gal-idx">prompt #372 · Janus-Pro 7B</span>
+          <div class="gal-nav">
+            <button type="button" id="gal-prev" aria-label="Previous case">←</button>
+            <button type="button" id="gal-next" aria-label="Next case">→</button>
+          </div>
+        </div>
+        <p class="gal-prompt" id="gal-prompt"></p>
+        <div class="gal-methods" id="gal-methods" role="group" aria-label="Method"></div>
+        <div class="card gal-why"><h4>Why BOSS wins</h4><p id="gal-why"></p></div>
+        <div class="gal-tools">
+          <div class="seg" role="group" aria-label="View mode">
+            <button type="button" id="gal-single" aria-pressed="true">Single method</button>
+            <button type="button" id="gal-split" aria-pressed="false">BoN vs BOSS</button>
+          </div>
+          <div class="gal-dots" id="gal-dots"></div>
+        </div>
+        <p class="gal-kbd">Tip: <kbd>←</kbd> <kbd>→</kbd> switch cases while this section is on screen.</p>
+      </div>
+    </div>
+    <details class="paperfig rv">
+      <summary>Paper figure — the same comparison on UniAR (Figure 4 of the paper)</summary>
+      <div class="inner">
+        <figure class="fig">
+          <img src="assets/figures/qualitative_results.png" width="948" height="1174" alt="Qualitative comparison on three hard prompts: BoN-16, CSVD and BOSS-16 columns with Qwen judge scores" loading="lazy">
+          <figcaption><b>Rows A–C:</b> “five checkered dogs and a green giraffe” (4/6, 3/6, 6/6); “two umbrellas in front of four spotted birds in front of three glass koalas” (6/10, 6/10, 9/10); “a glass dog in front of a bagel” (3/6, 3/6, 5/6 — only BOSS renders the bagel at all). Examples from UniAR-RL (B, A) and UniAR-SFT (C).</figcaption>
+        </figure>
+      </div>
+    </details>
+  </div>
+</section>
+
+<!-- ============ ADAPTIVE ============ -->
+<section id="adaptive" class="coolbg">
+  <div class="wrap">
+    <div class="sec-head rv"><span class="sec-no">06</span><h2>Adaptive BOSS: skip Phase 2 when it is wasted</h2></div>
+    <p class="sec-lede rv">The routing signal max<sub>i</sub> s<sub>i</sub> is already available after Phase 1 — it costs nothing. If it exceeds τ, return the Phase-1 best; otherwise refine. On easy prompts Phase 2 occasionally produces a self-verifier-favored image the external judge rates <em>lower</em>; routing removes that regression.</p>
+    <div class="ad-grid">
+      <div>
+        <div class="card route rv">
+          <h3>Routing rule</h3>
+          <div class="flow">
+            <div class="fnode">Phase 1 · N=10 independent samples<small>self-verifier scores {s_i} available for free</small></div>
+            <div class="farrow">↓</div>
+            <div class="fnode dec">max<sub>i</sub> s<sub>i</sub> ≥ τ ?</div>
+            <div class="farrow">↓</div>
+            <div class="fbranch">
+              <div><div class="lab">yes → early exit</div><div class="fnode exit">Return Phase-1 best<small>10 generations</small></div></div>
+              <div><div class="lab">no → refine</div><div class="fnode full">Phase 2 · global argmax<small>10 + K·M generations</small></div></div>
+            </div>
+          </div>
+        </div>
+        <div class="ad-stats">
+          <div class="card adstat rv"><b>25% / 42%</b><span>prompts routed to early exit at τ=−0.05 (≈95% confidence) / τ=−1.0 (≈37%).</span></div>
+          <div class="card adstat rv" style="--d:.08s"><b>12.5%</b><span>compute saved by BOSS-20 at τ=−0.05 with identical mean correct rate (0.729, 17.5 gens).</span></div>
+          <div class="card adstat rv" style="--d:.16s"><b>+0.75 pp</b><span>pass rate at 9% less compute (14.5 vs 16.0 gens): deeper-prefix Adaptive Pareto-dominates always-BOSS.</span></div>
+        </div>
+      </div>
+      <figure class="fig rv" style="--d:.1s">
+        <img src="assets/figures/adaptive_pareto.png" width="1060" height="500" alt="Adaptive BOSS compute-quality frontier across routing thresholds; the deeper-prefix backbone Pareto-dominates always-BOSS" loading="lazy">
+        <figcaption><b>Compute–quality frontier</b> (n=800). Each curve sweeps τ for one Phase-2 backbone; stars mark always-BOSS, × the BoN baselines. The coral deeper-prefix frontier (t_cut=432) lies above and to the left of always-BOSS — a strict Pareto win. Three configurations were validated by real end-to-end runs, matching post-hoc predictions within 0.1 pp pass rate and 0.03 generations.</figcaption>
+      </figure>
+    </div>
+  </div>
+</section>
+
+<!-- ============ COMPUTE ============ -->
+<section id="compute">
+  <div class="wrap">
+    <div class="sec-head rv"><span class="sec-no">07</span><h2>Honest compute accounting</h2></div>
+    <p class="sec-lede rv">One full-generation equivalent (FGE) = one complete visual-token generation. Suffix branches start at t_cut and generate only the remaining tokens; every convention below is deliberately conservative against BOSS.</p>
+    <div class="comp-grid">
+      <div class="formula-card rv">
+        <h3 style="font-size:16px">Appendix D · FGE</h3>
+        <div class="f">FGE = N + K·M·(1 − t_cut/T) + 0.1·K</div>
+        <p>The 0.1 FGE per refined prefix charges re-encoding and re-scoring it. Try any (N, K, M, t_cut) in the live explorer above, or run the accounting yourself:</p>
+        <div class="f" style="font-size:13px;color:#5fd0c5">python3 -m boss.compute --total_tokens 576</div>
+        <ul>
+          <li>Prefix KV caches are <b>not</b> reused — although reuse would make BOSS cheaper.</li>
+          <li>Suffix branches are <b>not</b> batched — although batching would make BOSS cheaper.</li>
+          <li>Prefix-extraction overhead measured at &lt;1% wall-clock in practice.</li>
+        </ul>
+      </div>
+      <div class="rv" style="--d:.1s">
+        <div class="fge-wrap dark-scroll">
+        <table class="fge" aria-label="Compute accounting">
+          <tr><th>Method</th><th>(N,K,M)</th><th>Nominal</th><th>FGE</th><th>vs BoN-16</th></tr>
+          <tr><td>BoN-16</td><td>—</td><td>16</td><td>16.0</td><td>—</td></tr>
+          <tr class="hl"><td>BOSS-16</td><td>(10,3,2)</td><td>16</td><td>13.3</td><td class="neg">−16.9%</td></tr>
+          <tr><td>BOSS-16 (alt)</td><td>(10,2,3)</td><td>16</td><td>13.2</td><td class="neg">−17.5%</td></tr>
+          <tr class="hl"><td>BOSS-20</td><td>(10,2,5)</td><td>20</td><td>15.2</td><td class="neg">−5.0%</td></tr>
+          <tr><td>Adaptive BOSS-20, τ=−0.05</td><td>(10,2,5)</td><td>17.5 avg</td><td>13.9</td><td class="neg">−13.1%</td></tr>
+        </table>
+        </div>
+        <p style="font-size:13px;color:var(--muted);margin-top:14px">UniAR scores candidates directly in latent space and decodes only the selected image — matching the decode-then-re-encode path at Pearson r=0.98 with 100% argmax agreement, at a fraction of the cost.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ CITE ============ -->
+<section id="cite" class="dark">
+  <div class="wrap">
+    <div class="sec-head rv"><span class="sec-no">08</span><h2>Citation &amp; resources</h2></div>
+    <p class="sec-lede rv">If BOSS informs your work on test-time scaling, verification, or compositional generation, please cite the paper.</p>
+    <div class="cite-grid">
+      <div class="bib rv dark-scroll" id="bibblock"><button class="copy-btn" id="bib-copy" type="button">Copy</button><span class="k">@inproceedings</span>{tang2027boss,
+  <span class="k">title</span>     = <span class="v">{When Does Test-Time Compute Help? Diversity-Preserving Search
+               for Compositional Image Generation}</span>,
+  <span class="k">author</span>    = <span class="v">{Tang, Chao}</span>,
+  <span class="k">booktitle</span> = <span class="v">{Proceedings of the AAAI Conference on Artificial Intelligence}</span>,
+  <span class="k">year</span>      = <span class="v">{2027}</span>
+}</div>
+      <div class="link-cards rv" style="--d:.1s">
+        <a class="lc" href="assets/papers/boss_aaai2027.pdf"><span class="ic">▤</span><span><b>Camera-ready paper</b><span>AAAI 2027 · 9 pages</span></span><span class="arr">→</span></a>
+        <a class="lc" href="assets/papers/boss_extended.pdf"><span class="ic">▦</span><span><b>Extended version</b><span>Appendices A–F · independence protocol, second judge, compute</span></span><span class="arr">→</span></a>
+        <a class="lc" href="https://github.com/Tangc03/BOSS" target="_blank" rel="noopener"><span class="ic">⌥</span><span><b>Code &amp; benchmark</b><span>Resumable drivers · CPU-only analyses · 800 prompts</span></span><span class="arr">→</span></a>
+        <a class="lc" href="mailto:tc_2003@stu.pku.edu.cn"><span class="ic">✉</span><span><b>Contact</b><span>tc_2003@stu.pku.edu.cn</span></span><span class="arr">→</span></a>
+      </div>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>BOSS · Best-of-N with Suffix Search · MIT License · Third-party code bases and model weights keep their own licenses.</span>
+    <span><a href="https://github.com/Tangc03/BOSS" target="_blank" rel="noopener">GitHub</a> · <a href="assets/papers/boss_extended.pdf">Extended paper</a> · <a href="#top">Back to top ↑</a></span>
+  </div>
+</footer>
+
+<div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Enlarged figure">
+  <button type="button" id="lb-close" aria-label="Close enlarged figure">✕</button>
+  <img id="lb-img" alt="">
+</div>
+<div id="toast" role="status" aria-live="polite"><i>✓</i><span id="toast-msg"></span></div>
+<noscript><div style="position:fixed;bottom:0;left:0;right:0;background:#e3a92c;color:#0d1524;padding:10px 16px;font-weight:600;z-index:4000">Interactive charts and the configuration explorer need JavaScript; all figures and papers remain available above.</div></noscript>
+
+<script>
+"use strict";
+/* ============================== data (paper tables) ============================== */
+const RH = {
+  bonG:[2,4,6,10,16],
+  bonJ:[0.740,0.773,0.788,0.827,0.848],
+  bonQ:[0.605,0.634,0.646,0.665,0.696],
+  csvd:[{name:"CSVD P=1,K=2",g:7.5,j:0.814,q:0.652},{name:"CSVD P=2,K=4",g:25.0,j:0.861,q:0.687}],
+  boss:{g:16,j:0.858,q:0.692}
+};
+const RESULTS = {
+  janus:{label:"Janus-Pro 7B",note:"Difficulty defined independently of both compared methods: hard = satisfaction < 0.5 under disjoint BoN-4 and BoN-6 runs (n=58, BoN-16 base 0.410). The placebo row is an independent BoN-10 run bounding regression to the mean; it is not a test of the difference between methods.",rows:[
+    {m:"BoN-16 + rerank",cfg:"baseline",g:16,fge:16.0,ov:0.722,hard:0.410,d:null,stat:"—",cls:""},
+    {m:"BOSS-16",cfg:"K3 M2 · t=288",g:16,fge:13.3,ov:0.723,hard:0.457,d:4.7,stat:"t=1.7 · 28-17",cls:"boss"},
+    {m:"BOSS-16",cfg:"K2 M3 · t=288",g:16,fge:13.2,ov:0.724,hard:0.468,d:5.8,stat:"t=2.4 · 27-15",cls:"boss"},
+    {m:"BOSS-20",cfg:"K2 M5 · t=288",g:20,fge:15.2,ov:0.729,hard:0.490,d:8.0,stat:"t=3.4 · 29-10",cls:"best"},
+    {m:"placebo: BoN-10",cfg:"independent run",g:10,fge:10.0,ov:0.704,hard:0.455,d:4.5,stat:"t=1.8 · 24-16 (n.s.)",cls:"placebo"}]},
+  sft:{label:"UniAR-SFT",note:"Post-hoc difficulty (own BoN-16 satisfaction < 0.5, n=112): all UniAR configurations share one 16-candidate pool per prompt, so no independent definition exists. These rows show transfer, not a bias-corrected effect size (Appendix F).",rows:[
+    {m:"BoN-16 + rerank",cfg:"baseline",g:16,fge:16.0,ov:0.704,hard:0.367,d:null,stat:"—",cls:""},
+    {m:"BOSS-16",cfg:"K2 M3 · t=450",g:16,fge:13.2,ov:0.699,hard:0.455,d:8.8,stat:"54-9 · p=1.8e-9",cls:"boss"},
+    {m:"BOSS-20",cfg:"K2 M5 · t=450",g:20,fge:15.2,ov:0.707,hard:0.471,d:10.4,stat:"59-11",cls:"best"}]},
+  rl:{label:"UniAR-RL",note:"Post-hoc difficulty (own BoN-16 satisfaction < 0.5, n=60). RL post-training already lifts the BoN-16 baseline highest of the three models (0.740) — suffix search still recovers a hard-prompt gain that RL alone does not deliver.",rows:[
+    {m:"BoN-16 + rerank",cfg:"baseline",g:16,fge:16.0,ov:0.740,hard:0.380,d:null,stat:"—",cls:""},
+    {m:"BOSS-16",cfg:"K2 M3 · t=450",g:16,fge:13.2,ov:0.741,hard:0.468,d:8.8,stat:"27-3 · p=6.2e-6",cls:"boss"},
+    {m:"BOSS-20",cfg:"K2 M5 · t=450",g:20,fge:15.2,ov:0.744,hard:0.478,d:9.8,stat:"29-6",cls:"best"}]}
+};
+const SKILLS = [
+  {name:"Position",rows:[{s:"All",n:554,b:.565,o:.626,sig:"**"},{s:"Mid",n:192,b:.318,o:.526,sig:"**"},{s:"Hard",n:43,b:.070,o:.395,sig:"**"}]},
+  {name:"Count",rows:[{s:"All",n:2025,b:.588,o:.579,sig:""},{s:"Mid",n:697,b:.410,o:.475,sig:"**"},{s:"Hard",n:156,b:.128,o:.256,sig:"**"}]},
+  {name:"Attribute",rows:[{s:"All",n:1151,b:.684,o:.686,sig:""},{s:"Mid",n:391,b:.545,o:.558,sig:""},{s:"Hard",n:91,b:.242,o:.407,sig:"**"}]},
+  {name:"Object",rows:[{s:"All",n:2025,b:.897,o:.898,sig:""},{s:"Mid",n:697,b:.835,o:.852,sig:""},{s:"Hard",n:156,b:.583,o:.712,sig:"**"}]}
+];
+const CASES = [
+  {id:"A",idx:372,prompt:"a plastic bagel, and seven turtles playing with a zebra",
+   scores:{bon16:[3,8],csvd:[3,8],boss16:[7,8],boss20:[7,8]},
+   why:"BoN-16 scatters the turtles without interaction and degenerates the bagel into a decorative cookie shape. BOSS preserves a Phase-1 layout putting a turtle cluster next to a zebra silhouette, then suffix regeneration corrects the count and turns the cookie into a ring-shaped bagel — the layout-then-refine advantage on composite scenes with interaction verbs."},
+  {id:"B",idx:586,prompt:"six flowers, and three pink kangaroos to the left of seven raccoons",
+   scores:{bon16:[2,8],csvd:[3,8],boss16:[5,8],boss20:[5,8]},
+   why:"BoN-16 draws kangaroos and raccoons with identical body plans and mixes them across the frame, so the pink-kangaroo attribute is not distinguishable. BOSS-16 partitions the canvas cleanly: pink kangaroos left, raccoons right. Once a prefix commits to the left half, suffixes place the rest freely — and the top-K pool guarantees a starting point that respects “left of”."},
+  {id:"C",idx:749,prompt:"seven candles to the right of four red toys on top of five sparkling cookies",
+   scores:{bon16:[3,10],csvd:[4,10],boss16:[7,10],boss20:[7,10]},
+   why:"Two nested spatial relations stress AR sequential dependency: one wrong early-token commitment breaks the whole layout. BoN-16 has objects but no coherent structure; BOSS-16 produces the layered scene — cookies at the base, red toys stacked on top, candles to the side with the correct count. Exactly the Position-skill regime where the per-skill table shows +32.6 pp on hard prompts."}
+];
+const METHODS = [
+  {key:"bon16",label:"BoN-16"},{key:"csvd",label:"CSVD P1K4"},
+  {key:"boss16",label:"BOSS-16",ours:true},{key:"boss20",label:"BOSS-20",ours:true}
+];
+const BIB = `@inproceedings{tang2027boss,
+  title     = {When Does Test-Time Compute Help? Diversity-Preserving Search
+               for Compositional Image Generation},
+  author    = {Tang, Chao},
+  booktitle = {Proceedings of the AAAI Conference on Artificial Intelligence},
+  year      = {2027}
+}`;
+const BASINS = ["#17a398","#e4573d","#e3a92c","#7a6ff0","#3e6fa7","#2f9e6e"];
+const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const $ = s => document.querySelector(s);
+
+/* ============================== single master rAF loop ============================== */
+const tickers = new Set();
+let lastT = performance.now();
+function masterLoop(t){
+  requestAnimationFrame(masterLoop);
+  const dt = Math.min(50, t - lastT); lastT = t;
+  for (const f of tickers) f(t, dt);
+}
+requestAnimationFrame(masterLoop);
+
+/* ============================== toast / clipboard ============================== */
+let toastTimer = null;
+function toast(msg){
+  $("#toast-msg").textContent = msg;
+  $("#toast").classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(()=>$("#toast").classList.remove("show"), 2400);
+}
+async function copyText(text, msg){
+  try { await navigator.clipboard.writeText(text); }
+  catch(e){
+    const ta = document.createElement("textarea");
+    ta.value = text; ta.style.position="fixed"; ta.style.opacity="0";
+    document.body.appendChild(ta); ta.select();
+    try { document.execCommand("copy"); } catch(e2){}
+    ta.remove();
+  }
+  toast(msg);
+}
+$("#bib-copy").addEventListener("click", ()=>copyText(BIB,"BibTeX copied to clipboard"));
+$("#hero-bib").addEventListener("click", ()=>copyText(BIB,"BibTeX copied to clipboard"));
+
+/* ============================== nav ============================== */
+const burger = $("#burger"), navlinks = $("#navlinks");
+burger.addEventListener("click", ()=>{
+  const open = navlinks.classList.toggle("open");
+  burger.setAttribute("aria-expanded", open);
+  burger.textContent = open ? "✕" : "☰";
+});
+navlinks.addEventListener("click", e=>{
+  if (e.target.tagName === "A"){ navlinks.classList.remove("open"); burger.setAttribute("aria-expanded","false"); burger.textContent="☰"; }
+});
+const secIds = ["overview","pitfalls","method","results","gallery","adaptive","compute","cite"];
+const navMap = {};
+navlinks.querySelectorAll("a[href^='#']").forEach(a=>{ navMap[a.getAttribute("href").slice(1)] = a; });
+const spy = new IntersectionObserver(entries=>{
+  entries.forEach(en=>{
+    if (en.isIntersecting){
+      Object.values(navMap).forEach(a=>a.classList.remove("active"));
+      const a = navMap[en.target.id]; if (a) a.classList.add("active");
+    }
+  });
+},{rootMargin:"-40% 0px -55% 0px"});
+secIds.forEach(id=>{ const el=document.getElementById(id); if(el) spy.observe(el); });
+
+/* ============================== reveal ============================== */
+const revealIO = new IntersectionObserver(entries=>{
+  entries.forEach(en=>{ if (en.isIntersecting){ en.target.classList.add("in"); revealIO.unobserve(en.target); } });
+},{threshold:.12});
+document.querySelectorAll(".rv").forEach(el=>revealIO.observe(el));
+
+/* ============================== hero canvas: AR token streams ============================== */
+(function(){
+  const cv = $("#tokencanvas"), ctx = cv.getContext("2d");
+  let W=0,H=0,dpr=1, rows=[], heroVisible=true;
+  const HUES = ["91,123,166","23,163,152","228,87,61","227,169,44","122,111,240"];
+  function resize(){
+    dpr = Math.min(1.75, window.devicePixelRatio || 1);
+    W = cv.clientWidth; H = cv.clientHeight;
+    cv.width = Math.round(W*dpr); cv.height = Math.round(H*dpr);
+    ctx.setTransform(dpr,0,0,dpr,0,0);
+    build();
+  }
+  function build(){
+    rows = [];
+    const cell = 16, gap = 5, rowH = 26;
+    const n = Math.max(6, Math.floor(H/rowH));
+    const cols = Math.ceil(W/(cell+gap))+1;
+    for (let i=0;i<n;i++){
+      const refine = Math.random() < 0.34;
+      rows.push({
+        y: i*rowH + 8, cols, cell, gap,
+        p: Math.random(), speed: 0.05 + Math.random()*0.09,
+        hue: HUES[Math.floor(Math.random()*HUES.length)],
+        refine, cut: 0.4 + Math.random()*0.25,
+        suffixHue: HUES[1+Math.floor(Math.random()*3)],
+        flash: -1, alpha: 0.10 + Math.random()*0.16
+      });
+    }
+  }
+  function tick(t, dt){
+    if (!heroVisible || reduced || document.hidden) return;
+    ctx.clearRect(0,0,W,H);
+    const s = dt/1000;
+    for (const r of rows){
+      r.p += r.speed*s;
+      if (r.p > 1.35){ r.p = 0; r.flash = -1;
+        r.hue = HUES[Math.floor(Math.random()*HUES.length)];
+        r.refine = Math.random() < 0.34;
+        r.suffixHue = HUES[1+Math.floor(Math.random()*3)];
+      }
+      const filled = Math.min(1, r.p);
+      for (let c=0;c<r.cols;c++){
+        const f = c/r.cols;
+        if (f > filled) continue;
+        let hue = r.hue, a = r.alpha;
+        if (r.refine && f > r.cut){
+          hue = r.suffixHue;
+          const sp = Math.min(1, Math.max(0,(r.p - r.cut*0.9)/0.5));
+          if (f > r.cut + sp*0.6) continue;
+          a = r.alpha*1.5;
+        }
+        if (r.p > 1.0 && r.p < 1.3 && c === Math.floor(r.cols*0.5)) { hue = "227,169,44"; a = 0.5; }
+        ctx.fillStyle = `rgba(${hue},${a})`;
+        const x = c*(r.cell+r.gap);
+        ctx.beginPath();
+        if (ctx.roundRect) ctx.roundRect(x, r.y, r.cell, r.cell*0.72, 3); else ctx.rect(x, r.y, r.cell, r.cell*0.72);
+        ctx.fill();
+      }
+    }
+  }
+  new IntersectionObserver(en=>{ heroVisible = en[0].isIntersecting; },{threshold:0}).observe(cv);
+  window.addEventListener("resize", resize);
+  resize();
+  tickers.add(tick);
+})();
+
+/* ============================== reward-hacking interactive chart ============================== */
+(function(){
+  const svg = $("#rh-svg"), tip = $("#rh-tip"), wrap = $("#rh-wrap"), legend = $("#rh-legend");
+  const NS = "http://www.w3.org/2000/svg";
+  const show = {bonJ:true, bonQ:true, csvd:true, boss:true, gaps:true};
+  const L=58,R=18,T=18,B=46, VW=720, VH=400;
+  const X = g => L + (g-0)/(27-0)*(VW-L-R);
+  const Y = v => T + (0.88-v)/(0.88-0.58)*(VH-T-B);
+  function el(n,attrs,parent){ const e=document.createElementNS(NS,n); for(const k in attrs) e.setAttribute(k,attrs[k]); (parent||svg).appendChild(e); return e; }
+  const SERIES = [
+    {id:"bonJ",label:"BoN · Janus self-verifier",color:"#3e6fa7"},
+    {id:"bonQ",label:"BoN · Qwen judge",color:"#5b7ba6"},
+    {id:"csvd",label:"CSVD · both scores",color:"#17a398"},
+    {id:"boss",label:"BOSS (ours)",color:"#e3a92c"},
+    {id:"gaps",label:"verifier–judge gap",color:"#8aa0bf"}
+  ];
+  SERIES.forEach(s=>{
+    const b=document.createElement("button");
+    b.className="lg"; b.type="button"; b.setAttribute("aria-pressed","true");
+    b.innerHTML = `<i style="background:${s.color}"></i>${s.label}`;
+    b.addEventListener("click",()=>{ show[s.id]=!show[s.id]; b.setAttribute("aria-pressed",show[s.id]); draw(); });
+    legend.appendChild(b);
+  });
+  let points = [];
+  function draw(){
+    svg.innerHTML = ""; points = [];
+    for (let v=0.60; v<=0.851; v+=0.05){
+      el("line",{x1:L,x2:VW-R,y1:Y(v),y2:Y(v),stroke:"#ccd4e2","stroke-width":1,"stroke-dasharray":v===0.70?"0":"3 4"});
+      el("text",{x:L-9,y:Y(v)+4,"text-anchor":"end","font-size":11,fill:"#57617a","font-family":"JetBrains Mono, monospace"}).textContent = v.toFixed(2);
+    }
+    [0,5,10,15,20,25].forEach(g=>{
+      el("text",{x:X(g),y:VH-B+20,"text-anchor":"middle","font-size":11,fill:"#57617a","font-family":"JetBrains Mono, monospace"}).textContent = g;
+    });
+    el("text",{x:(L+VW-R)/2,y:VH-8,"text-anchor":"middle","font-size":12,fill:"#57617a","font-weight":600}).textContent = "Total generations (search intensity)";
+    el("text",{x:14,y:(T+VH-B)/2,"font-size":12,fill:"#57617a","font-weight":600,transform:`rotate(-90 14 ${(T+VH-B)/2})`,"text-anchor":"middle"}).textContent = "Satisfaction rate";
+    // BoN-16 Qwen reference
+    el("line",{x1:L,x2:VW-R,y1:Y(0.696),y2:Y(0.696),stroke:"#8aa0bf","stroke-width":1,"stroke-dasharray":"5 5"});
+    el("text",{x:L+6,y:Y(0.696)-6,"font-size":10.5,fill:"#8aa0bf"}).textContent = "BoN-16 Qwen level";
+    if (show.bonJ){
+      el("polyline",{points:RH.bonG.map((g,i)=>`${X(g)},${Y(RH.bonJ[i])}`).join(" "),fill:"none",stroke:"#3e6fa7","stroke-width":2.4});
+      RH.bonG.forEach((g,i)=>{ el("circle",{cx:X(g),cy:Y(RH.bonJ[i]),r:4.6,fill:"#3e6fa7"});
+        points.push({x:X(g),y:Y(RH.bonJ[i]),t:`BoN-${g} · self-verifier`,d:`Janus satisfaction ${RH.bonJ[i].toFixed(3)}<br>${g} generations`}); });
+    }
+    if (show.bonQ){
+      el("polyline",{points:RH.bonG.map((g,i)=>`${X(g)},${Y(RH.bonQ[i])}`).join(" "),fill:"none",stroke:"#5b7ba6","stroke-width":2.2,"stroke-dasharray":"7 5"});
+      RH.bonG.forEach((g,i)=>{ el("circle",{cx:X(g),cy:Y(RH.bonQ[i]),r:4.6,fill:"#fff",stroke:"#5b7ba6","stroke-width":2});
+        points.push({x:X(g),y:Y(RH.bonQ[i]),t:`BoN-${g} · external judge`,d:`Qwen satisfaction ${RH.bonQ[i].toFixed(3)}<br>${g} generations`}); });
+    }
+    if (show.csvd){
+      RH.csvd.forEach(c=>{
+        if (show.gaps) el("line",{x1:X(c.g),x2:X(c.g),y1:Y(c.q),y2:Y(c.j),stroke:"#17a398","stroke-width":1.4,"stroke-dasharray":"2 4"});
+        el("path",{d:`M ${X(c.g)} ${Y(c.j)-7} L ${X(c.g)+6.5} ${Y(c.j)+5} L ${X(c.g)-6.5} ${Y(c.j)+5} Z`,fill:"#17a398",stroke:"#0d1524","stroke-width":1});
+        el("path",{d:`M ${X(c.g)} ${Y(c.q)+7} L ${X(c.g)+6.5} ${Y(c.q)-5} L ${X(c.g)-6.5} ${Y(c.q)-5} Z`,fill:"#fff",stroke:"#17a398","stroke-width":2});
+        points.push({x:X(c.g),y:Y(c.j),t:c.name+" · self-verifier",d:`Janus ${c.j.toFixed(3)} · Qwen ${c.q.toFixed(3)}<br>${c.g} generation equivalents`});
+        points.push({x:X(c.g),y:Y(c.q),t:c.name+" · external judge",d:`Qwen ${c.q.toFixed(3)} vs BoN-16 0.696<br>Janus ${c.j.toFixed(3)} — ranking reversal`});
+      });
+      el("text",{x:X(15.2),y:Y(0.80),"font-size":11.5,fill:"#0e7c72","font-weight":600}).textContent = "reward hacking:";
+      el("text",{x:X(15.2),y:Y(0.80)+15,"font-size":11.5,fill:"#0e7c72"}).textContent = "Janus ↑ but Qwen ↓ vs BoN-16";
+    }
+    if (show.boss){
+      const b=RH.boss;
+      el("path",{d:`M ${X(b.g)} ${Y(b.j)-8} L ${X(b.g)+2.6} ${Y(b.j)-2.6} L ${X(b.g)+8} ${Y(b.j)-2.2} L ${X(b.g)+4} ${Y(b.j)+2} L ${X(b.g)+5.4} ${Y(b.j)+8} L ${X(b.g)} ${Y(b.j)+4.6} L ${X(b.g)-5.4} ${Y(b.j)+8} L ${X(b.g)-4} ${Y(b.j)+2} L ${X(b.g)-8} ${Y(b.j)-2.2} L ${X(b.g)-2.6} ${Y(b.j)-2.6} Z`,fill:"#e3a92c",stroke:"#0d1524","stroke-width":1});
+      el("text",{x:X(b.g)-10,y:Y(b.j)-13,"font-size":11,fill:"#9c7208","font-weight":700,"text-anchor":"end"}).textContent = "BOSS-16";
+      points.push({x:X(b.g),y:Y(b.j),t:"BOSS-16 (ours)",d:`Janus ${b.j.toFixed(3)} · Qwen ${b.q.toFixed(3)}<br>16 generations · 13.3 FGE`});
+    }
+    el("line",{x1:L,x2:VW-R,y1:VH-B,y2:VH-B,stroke:"#57617a","stroke-width":1.4});
+    el("line",{x1:L,x2:L,y1:T,y2:VH-B,stroke:"#57617a","stroke-width":1.4});
+  }
+  draw();
+  svg.addEventListener("pointermove", e=>{
+    const r = svg.getBoundingClientRect();
+    const px = (e.clientX-r.left)/r.width*VW, py = (e.clientY-r.top)/r.height*VH;
+    let best=null, bd=30;
+    for (const p of points){ const d=Math.hypot(p.x-px,p.y-py); if(d<bd){bd=d;best=p;} }
+    if (best){
+      tip.innerHTML = `<b>${best.t}</b><br>${best.d}`;
+      tip.classList.add("show");
+      const wr = wrap.getBoundingClientRect();
+      let lx = e.clientX-wr.left+14, ly = e.clientY-wr.top-10;
+      lx = Math.min(lx, wr.width-240); ly = Math.max(4, ly);
+      tip.style.left = lx+"px"; tip.style.top = ly+"px";
+    } else tip.classList.remove("show");
+  });
+  svg.addEventListener("pointerleave", ()=>tip.classList.remove("show"));
+})();
+
+/* ============================== BOSS explorer ============================== */
+const EX = {N:10,K:3,M:2,t:50,T:576,animate:!reduced,preset:"boss16"};
+const PRESETS = {
+  boss16:{N:10,K:3,M:2,t:50}, boss16alt:{N:10,K:2,M:3,t:50},
+  boss16deep:{N:10,K:2,M:3,t:75}, boss20:{N:10,K:2,M:5,t:50}, boss12:{N:6,K:2,M:3,t:50}
+};
+let exAnimRects = [], exProgress = 1, exVisible = false;
+const exSvg = $("#exsvg");
+function exFGE(){ return EX.N + EX.K*EX.M*(1-EX.t/100) + EX.K*0.1; }
+function easeOut(x){ return 1-Math.pow(1-x,3); }
+function exRender(){
+  const {N,K,M,t,T} = EX;
+  const gens = N+K*M, fge = exFGE();
+  $("#ro-gens").textContent = gens;
+  $("#ro-fge").textContent = fge.toFixed(1);
+  const vs = (fge-gens)/gens*100, vs16 = (fge-16)/16*100;
+  $("#ro-vs").textContent = (vs>=0?"+":"−")+Math.abs(vs).toFixed(1)+"%";
+  $("#ro-vs16").textContent = (vs16>=0?"+":"−")+Math.abs(vs16).toFixed(1)+"%";
+  const tc = Math.round(T*t/100);
+  $("#ex-formula").innerHTML = `${N} + ${K}×${M}×(1 − ${tc}/${T}) + ${K}×0.1 = <b>${fge.toFixed(2)} FGE</b> &nbsp;·&nbsp; ${gens} generations vs BoN-${gens} = ${gens}.0 FGE`;
+  // bars
+  const max = Math.max(gens,16,fge)*1.06;
+  $("#ex-bars").innerHTML = [
+    ["BOSS (this config)", fge, "linear-gradient(90deg,#e3a92c,#e4573d)", fge.toFixed(1)+" FGE"],
+    [`BoN-${gens} (same gens)`, gens, "#5b7ba6", gens+".0 FGE"],
+    ["BoN-16 reference", 16, "#a9b8d0", "16.0 FGE"]
+  ].map(([lab,v,col,val])=>`<div class="ex-bar"><span>${lab}</span><span class="track"><span class="fill" style="width:${(v/max*100).toFixed(1)}%;background:${col}"></span></span><span class="val">${val}</span></div>`).join("");
+  // svg schematic
+  const W=640, barH=13, gapR=6, padL=86, padR=14;
+  const bw = W-padL-padR;
+  let y = 26;
+  let out = `<text x="0" y="14" font-size="12" font-weight="700" fill="#57617a" font-family="Space Grotesk, sans-serif" letter-spacing="1.5">PHASE 1 · ${N} INDEPENDENT SAMPLES</text>`;
+  const sel = [];
+  for (let k=0;k<K;k++) sel.push(K===1?0:Math.round(k*(N-1)/(K-1)));
+  for (let i=0;i<N;i++){
+    const isSel = sel.includes(i);
+    out += `<text x="0" y="${y+barH-3}" font-size="10.5" fill="${isSel?"#9c7208":"#8a94a8"}" font-family="JetBrains Mono, monospace">x${i+1}${isSel?" ★":""}</text>`;
+    out += `<rect x="${padL}" y="${y}" width="${bw}" height="${barH}" rx="4" fill="#e4e9f2"/>`;
+    out += `<rect data-anim="p1" data-i="${i}" x="${padL}" y="${y}" width="${bw}" height="${barH}" rx="4" fill="${isSel?"#5b7ba6":"#8fa6c6"}" opacity="${isSel?0.95:0.6}"/>`;
+    out += `<rect x="${padL}" y="${y}" width="${bw}" height="${barH}" rx="4" fill="url(#ticks)" opacity=".5"/>`;
+    y += barH+gapR;
+  }
+  y += 16;
+  out += `<text x="0" y="${y}" font-size="12" font-weight="700" fill="#0e7c72" font-family="Space Grotesk, sans-serif" letter-spacing="1.5">PHASE 2 · TOP-${K} PREFIXES × ${M} SUFFIXES</text>`;
+  y += 14;
+  const preW = bw*t/100, sufW = bw-preW-10;
+  for (let k=0;k<K;k++){
+    const col = BASINS[k%BASINS.length];
+    const groupH = Math.max(barH, M*9+(M-1)*3);
+    out += `<text x="0" y="${y+10}" font-size="10.5" fill="${col}" font-weight="600" font-family="JetBrains Mono, monospace">p${k+1}</text>`;
+    out += `<rect data-anim="pre" data-i="${k}" x="${padL}" y="${y}" width="${preW}" height="${barH}" rx="4" fill="${col}"/>`;
+    out += `<rect x="${padL}" y="${y}" width="${preW}" height="${barH}" rx="4" fill="url(#ticks)" opacity=".5"/>`;
+    out += `<text x="${padL+preW+4}" y="${y+barH-3}" font-size="10" fill="#8a94a8" font-family="JetBrains Mono, monospace">→</text>`;
+    for (let m=0;m<M;m++){
+      const sy = y + m*12;
+      out += `<rect x="${padL+preW+16}" y="${sy}" width="${sufW}" height="9" rx="3.5" fill="#e4e9f2"/>`;
+      out += `<rect data-anim="suf" data-i="${k*M+m}" x="${padL+preW+16}" y="${sy}" width="${sufW}" height="9" rx="3.5" fill="${col}" opacity="${0.85-m*0.09}"/>`;
+    }
+    y += groupH+10;
+  }
+  const H = y+6;
+  exSvg.setAttribute("viewBox",`0 0 ${W} ${H}`);
+  exSvg.innerHTML = `<defs><pattern id="ticks" width="7" height="14" patternUnits="userSpaceOnUse"><rect x="5.4" y="0" width="1.6" height="14" fill="#ffffff" opacity=".55"/></pattern></defs>` + out;
+  exAnimRects = [...exSvg.querySelectorAll("[data-anim]")].map(el=>({
+    el, w: parseFloat(el.getAttribute("width")),
+    kind: el.getAttribute("data-anim"), i: parseInt(el.getAttribute("data-i"),10)
+  }));
+  exApply(exProgress);
+}
+function exApply(p){
+  for (const r of exAnimRects){
+    let local;
+    if (r.kind==="p1") local = (p - r.i*0.02)/0.42;
+    else if (r.kind==="pre") local = (p-0.42)/0.12;
+    else local = (p - 0.55 - r.i*0.015)/0.35;
+    const e = easeOut(Math.max(0,Math.min(1,local)));
+    r.el.setAttribute("width", Math.max(0.01, r.w*e).toFixed(2));
+    r.el.setAttribute("opacity", r.el.getAttribute("opacity")||1);
+  }
+}
+function exTick(t,dt){
+  if (!EX.animate || !exVisible || reduced || document.hidden) return;
+  exProgress += dt/5200;
+  if (exProgress > 1.18) exProgress = 0;
+  exApply(Math.min(1,exProgress));
+}
+tickers.add(exTick);
+new IntersectionObserver(en=>{ exVisible = en[0].isIntersecting; },{threshold:.05}).observe($(".explorer"));
+function exSyncInputs(){
+  $("#ex-n").value = EX.N; $("#ex-k").value = EX.K; $("#ex-m").value = EX.M; $("#ex-t").value = EX.t;
+  $("#ex-n-o").textContent = EX.N; $("#ex-k-o").textContent = EX.K; $("#ex-m-o").textContent = EX.M; $("#ex-t-o").textContent = EX.t+"%";
+  $("#ex-model").value = String(EX.T);
+  $("#ex-preset").value = EX.preset;
+  ["ex-n","ex-k","ex-m","ex-t"].forEach(id=>{
+    const inp = document.getElementById(id);
+    const pct = (inp.value-inp.min)/(inp.max-inp.min)*100;
+    inp.style.setProperty("--fill", pct+"%");
+  });
+}
+function exSet(patch, preset){
+  Object.assign(EX, patch);
+  if (EX.K > EX.N) EX.K = EX.N;
+  EX.preset = preset || "custom";
+  exSyncInputs(); exRender();
+}
+["ex-n","ex-k","ex-m","ex-t"].forEach(id=>{
+  document.getElementById(id).addEventListener("input", e=>{
+    const key = id.slice(3);
+    exSet({[key==="t"?"t":key.toUpperCase()]: parseInt(e.target.value,10)});
+  });
+});
+$("#ex-model").addEventListener("change", e=>exSet({T:parseInt(e.target.value,10)}, EX.preset));
+$("#ex-preset").addEventListener("change", e=>{
+  const p = PRESETS[e.target.value];
+  if (p) exSet({...p}, e.target.value); else { EX.preset="custom"; exSyncInputs(); }
+});
+$("#ex-anim").addEventListener("change", e=>{
+  EX.animate = e.target.checked;
+  if (!EX.animate){ exProgress = 1; exApply(1); } else exProgress = 0;
+});
+$("#ex-reset").addEventListener("click", ()=>{ exSet({...PRESETS.boss16, T:576}, "boss16"); toast("Reset to BOSS-16 (K3 M2, t=50%)"); });
+$("#ex-rand").addEventListener("click", ()=>{
+  const N = 2+Math.floor(Math.random()*15);
+  const K = 1+Math.floor(Math.random()*Math.min(6,N));
+  const M = 1+Math.floor(Math.random()*6);
+  const t = 10+5*Math.floor(Math.random()*17);
+  exSet({N,K,M,t}); toast(`Random config: N=${N}, K=${K}, M=${M}, t=${t}%`);
+});
+$("#ex-copy").addEventListener("click", ()=>{
+  const gens = EX.N+EX.K*EX.M;
+  copyText(JSON.stringify({model:EX.T===576?"Janus-Pro-7B":"UniAR",total_tokens:EX.T,N:EX.N,K:EX.K,M:EX.M,t_cut:Math.round(EX.T*EX.t/100),t_cut_pct:EX.t,generations:gens,fge:+exFGE().toFixed(2)},null,2), "Configuration copied as JSON");
+});
+exSyncInputs(); exRender();
+if (reduced){ $("#ex-anim").checked = false; }
+
+/* ============================== results tabs + skills ============================== */
+(function(){
+  const tabs = $("#res-tabs"), table = $("#res-table"), note = $("#res-note");
+  let cur = "janus", renderToken = 0;
+  Object.keys(RESULTS).forEach(key=>{
+    const b = document.createElement("button");
+    b.className = "tab"; b.type = "button"; b.role = "tab";
+    b.textContent = RESULTS[key].label;
+    b.setAttribute("aria-selected", key===cur);
+    b.addEventListener("click", ()=>{ cur = key; render(); });
+    tabs.appendChild(b);
+  });
+  function render(){
+    [...tabs.children].forEach((b,i)=>b.setAttribute("aria-selected", Object.keys(RESULTS)[i]===cur));
+    const R = RESULTS[cur];
+    table.innerHTML = `<thead><tr><th>Method</th><th>Gens</th><th>FGE</th><th>Overall</th><th>Hard</th><th>Δ Hard (pp)</th><th>t / W-L</th></tr></thead><tbody>` +
+      R.rows.map(r=>{
+        const dcell = r.d===null ? "—" :
+          `<span class="dbar"><i data-w="${(r.d/10.4*100).toFixed(0)}" style="width:0%"></i></span><span class="dval">+${r.d.toFixed(1)}</span>`;
+        return `<tr class="${r.cls}"><td><span class="mname">${r.m}</span><span class="cfg">${r.cfg}</span></td><td>${r.g}</td><td>${r.fge.toFixed(1)}</td><td>${r.ov.toFixed(3)}</td><td>${r.hard.toFixed(3)}</td><td>${dcell}</td><td>${r.stat}</td></tr>`;
+      }).join("") + "</tbody>";
+    note.textContent = R.note;
+    const token = ++renderToken;
+    requestAnimationFrame(()=>requestAnimationFrame(()=>{
+      if (token !== renderToken) return;
+      table.querySelectorAll(".dbar i").forEach(i=>i.style.width = i.dataset.w+"%");
+    }));
+  }
+  render();
+  const grid = $("#skill-grid");
+  grid.innerHTML = SKILLS.map((s,si)=>`<div class="card skill rv" style="--d:${si*0.07}s">
+    <h4>${s.name}<span>${s.rows[0].sig?"positional gain":""}</span></h4>
+    ${s.rows.map(r=>`<div class="srow">
+      <div class="lab"><span>${r.s} · n=${r.n}</span><span>${r.sig||""}</span></div>
+      <div class="pair">
+        <div class="bar bon"><i data-w="${(r.b*100).toFixed(1)}"></i></div>
+        <div class="bar boss"><i data-w="${(r.o*100).toFixed(1)}"></i></div>
+      </div>
+      <div class="vals"><span>${r.b.toFixed(3)}</span><b>${r.o.toFixed(3)} (${r.o>=r.b?"+":"−"}${Math.abs(r.o-r.b).toFixed(3)})</b></div>
+    </div>`).join("")}
+  </div>`).join("");
+  grid.querySelectorAll(".rv").forEach(el=>revealIO.observe(el));
+  const skillIO = new IntersectionObserver(entries=>{
+    entries.forEach(en=>{
+      if (en.isIntersecting){
+        en.target.querySelectorAll(".bar i").forEach(i=>i.style.width = i.dataset.w+"%");
+        skillIO.unobserve(en.target);
+      }
+    });
+  },{threshold:.3});
+  grid.querySelectorAll(".skill").forEach(el=>skillIO.observe(el));
+})();
+
+/* ============================== gallery ============================== */
+(function(){
+  const stage=$("#gal-stage"), imgs=$("#gal-imgs"), chip=$("#gal-chip"), mname=$("#gal-mname"),
+        cid=$("#gal-cid"), idx=$("#gal-idx"), prompt=$("#gal-prompt"), why=$("#gal-why"),
+        methods=$("#gal-methods"), dots=$("#gal-dots");
+  let ci=0, mk="boss16", split=false, galVisible=false;
+  CASES.forEach(c=>METHODS.forEach(m=>{ const im=new Image(); im.src=`assets/cases/case${c.id}_${c.idx}_${m.key}.png`; }));
+  METHODS.forEach(m=>{
+    const b=document.createElement("button");
+    b.className="gm"+(m.ours?" ours":""); b.type="button"; b.dataset.key=m.key;
+    b.addEventListener("click",()=>{ mk=m.key; if(split){split=false;syncSeg();} render(); });
+    methods.appendChild(b);
+  });
+  CASES.forEach((c,i)=>{
+    const d=document.createElement("button"); d.type="button";
+    d.setAttribute("aria-label","Case "+c.id);
+    d.addEventListener("click",()=>{ci=i;render();});
+    dots.appendChild(d);
+  });
+  function scoreClass(s){ const r=s[0]/s[1]; return r>=0.7?"ok":r>=0.4?"mid":"low"; }
+  function syncSeg(){
+    $("#gal-single").setAttribute("aria-pressed",!split);
+    $("#gal-split").setAttribute("aria-pressed",split);
+    stage.classList.toggle("split",split);
+  }
+  function render(){
+    const c=CASES[ci];
+    cid.textContent=c.id;
+    idx.textContent=`prompt #${c.idx} · Janus-Pro 7B · Qwen-3.5-9B judge`;
+    prompt.textContent="“"+c.prompt+"”";
+    why.textContent=c.why;
+    [...methods.children].forEach((b,i)=>{
+      const m=METHODS[i], s=c.scores[m.key];
+      b.setAttribute("aria-pressed", !split && m.key===mk);
+      b.innerHTML=`<span class="n">${m.label}</span><span class="s">${s[0]}/${s[1]}</span>`;
+    });
+    [...dots.children].forEach((d,i)=>d.classList.toggle("on",i===ci));
+    if (split){
+      imgs.innerHTML = ["bon16","boss16"].map(k=>`<img src="assets/cases/case${c.id}_${c.idx}_${k}.png" alt="${k==="bon16"?"BoN-16":"BOSS-16"} selection for case ${c.id}" class="on">`).join("");
+      chip.style.display="none"; mname.style.display="none";
+    } else {
+      const s=c.scores[mk], m=METHODS.find(x=>x.key===mk);
+      imgs.innerHTML = `<img src="assets/cases/case${c.id}_${c.idx}_${mk}.png" alt="${m.label} selection for case ${c.id}: ${c.prompt}" class="on">`;
+      chip.style.display=""; mname.style.display="";
+      chip.className="gal-chip "+scoreClass(s);
+      chip.textContent=`Qwen ${s[0]}/${s[1]}`;
+      mname.className="gal-mname"+(m.ours?" ours":"");
+      mname.textContent=m.label+(m.ours?" (ours)":"");
+    }
+  }
+  $("#gal-prev").addEventListener("click",()=>{ci=(ci+CASES.length-1)%CASES.length;render();});
+  $("#gal-next").addEventListener("click",()=>{ci=(ci+1)%CASES.length;render();});
+  $("#gal-single").addEventListener("click",()=>{split=false;syncSeg();render();});
+  $("#gal-split").addEventListener("click",()=>{split=true;syncSeg();render();});
+  new IntersectionObserver(en=>{galVisible=en[0].isIntersecting;},{threshold:.2}).observe($("#gallery"));
+  document.addEventListener("keydown",e=>{
+    if (!galVisible) return;
+    const tag=(document.activeElement||{}).tagName;
+    if (tag==="INPUT"||tag==="SELECT"||tag==="TEXTAREA") return;
+    if (e.key==="ArrowLeft"){ ci=(ci+CASES.length-1)%CASES.length; render(); }
+    if (e.key==="ArrowRight"){ ci=(ci+1)%CASES.length; render(); }
+  });
+  syncSeg(); render();
+})();
+
+/* ============================== figure lightbox ============================== */
+(function(){
+  const lb=$("#lightbox"), lbImg=$("#lb-img");
+  document.querySelectorAll("figure.fig img").forEach(img=>{
+    img.title="Click to enlarge";
+    img.addEventListener("click",()=>{
+      lbImg.src=img.src; lbImg.alt=img.alt;
+      lb.classList.add("open");
+      document.body.style.overflow="hidden";
+      $("#lb-close").focus();
+    });
+  });
+  function close(){ lb.classList.remove("open"); document.body.style.overflow=""; }
+  $("#lb-close").addEventListener("click",close);
+  lb.addEventListener("click",e=>{ if(e.target===lb) close(); });
+  document.addEventListener("keydown",e=>{ if(e.key==="Escape"&&lb.classList.contains("open")) close(); });
+})();
+
+/* ============================== hero parallax ============================== */
+(function(){
+  if (reduced) return;
+  const blobs=[...document.querySelectorAll(".blob")];
+  let ticking=false;
+  window.addEventListener("scroll",()=>{
+    if (ticking) return; ticking=true;
+    requestAnimationFrame(()=>{
+      const y=window.scrollY;
+      if (y < window.innerHeight*1.2){
+        blobs.forEach((b,i)=>b.style.marginTop=(y*(0.10+i*0.05))+"px");
+      }
+      ticking=false;
+    });
+  },{passive:true});
+})();
+</script>
+</body>
+</html>
