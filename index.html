@@ -276,20 +276,20 @@ table.res td .cfg{display:block;font-size:11.5px;color:var(--lt-muted);font-fami
 @media(max-width:980px){.skill-grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
 @media(max-width:560px){.skill-grid{grid-template-columns:minmax(0,1fr)}}
 /* gallery */
-.gal{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);gap:26px;align-items:stretch}
-.gal-stage{position:relative;border-radius:16px;overflow:hidden;border:1px solid var(--line);background:var(--ink);min-height:420px;box-shadow:var(--shadow)}
+.gal{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);gap:26px;align-items:start}
+.gal-stage{position:relative;border-radius:16px;overflow:hidden;border:1px solid var(--line);background:var(--ink);aspect-ratio:1/1;box-shadow:var(--shadow)}
 .gal-stage .imgs{position:absolute;inset:0}
 .gal-stage img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .45s ease,transform .6s ease;transform:scale(1.03)}
 .gal-stage img.on{opacity:1;transform:scale(1)}
+.gal-stage.split{aspect-ratio:2/1}
 .gal-stage.split .imgs{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:2px}
 .gal-stage.split img{position:relative;inset:auto;height:100%;opacity:1;transform:none}
-.gal-chip{position:absolute;top:14px;right:14px;z-index:3;background:rgba(13,21,36,.85);backdrop-filter:blur(6px);border:1px solid var(--lt-line);color:var(--lt);border-radius:10px;padding:7px 13px;font-family:var(--mono);font-size:13px;font-weight:600}
-.gal-chip.ok{border-color:rgba(47,158,110,.7);color:#7fd6ae}
-.gal-chip.mid{border-color:rgba(227,169,44,.7);color:#f0be49}
-.gal-chip.low{border-color:rgba(228,87,61,.7);color:#f0937e}
-.gal-mname{position:absolute;left:14px;bottom:14px;z-index:3;background:rgba(13,21,36,.85);backdrop-filter:blur(6px);border-radius:10px;padding:7px 13px;font-size:13px;font-weight:600;color:var(--lt);border:1px solid var(--lt-line)}
+.gal-mname{position:absolute;left:14px;top:14px;z-index:3;background:rgba(13,21,36,.85);backdrop-filter:blur(6px);border-radius:10px;padding:7px 13px;font-size:13px;font-weight:600;color:var(--lt);border:1px solid var(--lt-line)}
 .gal-mname.ours{border-color:var(--gold);color:#f0be49}
-.gal-splitlabels{position:absolute;inset:auto 0 0 0;display:none;z-index:3}
+.gal-mname.ok{border-color:rgba(47,158,110,.75)}
+.gal-mname.mid{border-color:rgba(227,169,44,.75)}
+.gal-mname.low{border-color:rgba(228,87,61,.75)}
+.gal-splitlabels{position:absolute;inset:0 0 auto 0;display:none;z-index:3}
 .gal-stage.split .gal-splitlabels{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:2px}
 .gal-splitlabels span{background:rgba(13,21,36,.85);color:var(--lt);font-size:12.5px;font-weight:600;padding:8px 12px;text-align:center}
 .gal-splitlabels span.ours{color:#f0be49}
@@ -301,7 +301,7 @@ table.res td .cfg{display:block;font-size:11.5px;color:var(--lt-muted);font-fami
 .gal-nav button{width:36px;height:36px;border-radius:9px;border:1px solid var(--line);background:#fff;font-size:15px;color:var(--text);transition:all .15s}
 .gal-nav button:hover{background:var(--gold);border-color:var(--gold);color:var(--ink)}
 .gal-prompt{font-family:var(--disp);font-size:clamp(18px,2.2vw,24px);font-weight:600;line-height:1.35;border-left:4px solid var(--gold);padding-left:16px}
-.gal-methods{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.gal-methods{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .gm{border:1px solid var(--line);background:#fff;border-radius:11px;padding:9px 6px;text-align:center;transition:all .16s}
 .gm:hover{transform:translateY(-2px);box-shadow:var(--shadow)}
 .gm .n{display:block;font-size:12.5px;font-weight:700}
@@ -321,8 +321,8 @@ table.res td .cfg{display:block;font-size:11.5px;color:var(--lt-muted);font-fami
 .gal-dots button.on{background:var(--gold);transform:scale(1.35)}
 .gal-kbd{font-size:11.5px;color:var(--muted)}
 .gal-kbd kbd{font-family:var(--mono);border:1px solid var(--line-cool);border-bottom-width:2px;border-radius:5px;background:#fff;padding:1px 6px;font-size:10.5px}
-@media(max-width:900px){.gal{grid-template-columns:minmax(0,1fr)}.gal-stage{min-height:340px}}
-@media(max-width:560px){.gal-methods{grid-template-columns:repeat(2,minmax(0,1fr))}.ex-bar{grid-template-columns:88px minmax(0,1fr) 64px;gap:8px}}
+@media(max-width:900px){.gal{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:560px){.ex-bar{grid-template-columns:88px minmax(0,1fr) 64px;gap:8px}}
 /* adaptive */
 .ad-grid{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:26px;align-items:start}
 .route{padding:24px}
@@ -616,19 +616,18 @@ K = top-K indices by s_j                        <span class="g"># K DISTINCT pre
 <!-- ============ GALLERY ============ -->
 <section id="gallery">
   <div class="wrap">
-    <div class="sec-head rv"><span class="sec-no">05</span><h2>See the mechanism, case by case</h2></div>
-    <p class="sec-lede rv">Three hard GenEval-2 prompts where BOSS clearly beats BoN-16 under the external judge — each illustrating a different aspect of layout-then-refine. Switch methods, or compare BoN-16 against BOSS-16 side by side.</p>
+    <div class="sec-head rv"><span class="sec-no">05</span><h2>Qualitative results, straight from the paper</h2></div>
+    <p class="sec-lede rv">Figure 4 of the paper: three hard compositional prompts generated by UniAR and scored by the external Qwen-3.5-9B judge — object existence, nested spatial relations, and count/attribute binding. Step through the cases, switch the selecting method, or put BoN-16 and BOSS-16 side by side.</p>
     <div class="gal rv">
       <div class="gal-stage" id="gal-stage">
         <div class="imgs" id="gal-imgs"></div>
-        <span class="gal-chip" id="gal-chip"></span>
         <span class="gal-mname" id="gal-mname"></span>
-        <div class="gal-splitlabels" id="gal-splitlabels"><span>BoN-16</span><span class="ours">BOSS-16 (ours)</span></div>
+        <div class="gal-splitlabels" id="gal-splitlabels"><span id="gal-sl-l">BoN-16</span><span class="ours" id="gal-sl-r">BOSS-16 (ours)</span></div>
       </div>
       <div class="gal-side">
         <div class="gal-casehead">
           <span class="cid" id="gal-cid">A</span>
-          <span class="idx" id="gal-idx">prompt #372 · Janus-Pro 7B</span>
+          <span class="idx" id="gal-idx">Figure 4 · case A · UniAR-RL</span>
           <div class="gal-nav">
             <button type="button" id="gal-prev" aria-label="Previous case">←</button>
             <button type="button" id="gal-next" aria-label="Next case">→</button>
@@ -648,7 +647,7 @@ K = top-K indices by s_j                        <span class="g"># K DISTINCT pre
       </div>
     </div>
     <details class="paperfig rv">
-      <summary>Paper figure — the same comparison on UniAR (Figure 4 of the paper)</summary>
+      <summary>As printed in the paper — the full Figure 4 composite</summary>
       <div class="inner">
         <figure class="fig">
           <img src="assets/figures/qualitative_results.png" width="948" height="1174" alt="Qualitative comparison on three hard prompts: BoN-16, CSVD and BOSS-16 columns with Qwen judge scores" loading="lazy">
@@ -784,19 +783,19 @@ const SKILLS = [
   {name:"Object",rows:[{s:"All",n:2025,b:.897,o:.898,sig:""},{s:"Mid",n:697,b:.835,o:.852,sig:""},{s:"Hard",n:156,b:.583,o:.712,sig:"**"}]}
 ];
 const CASES = [
-  {id:"A",idx:372,prompt:"a plastic bagel, and seven turtles playing with a zebra",
-   scores:{bon16:[3,8],csvd:[3,8],boss16:[7,8],boss20:[7,8]},
-   why:"BoN-16 scatters the turtles without interaction and degenerates the bagel into a decorative cookie shape. BOSS preserves a Phase-1 layout putting a turtle cluster next to a zebra silhouette, then suffix regeneration corrects the count and turns the cookie into a ring-shaped bagel — the layout-then-refine advantage on composite scenes with interaction verbs."},
-  {id:"B",idx:586,prompt:"six flowers, and three pink kangaroos to the left of seven raccoons",
-   scores:{bon16:[2,8],csvd:[3,8],boss16:[5,8],boss20:[5,8]},
-   why:"BoN-16 draws kangaroos and raccoons with identical body plans and mixes them across the frame, so the pink-kangaroo attribute is not distinguishable. BOSS-16 partitions the canvas cleanly: pink kangaroos left, raccoons right. Once a prefix commits to the left half, suffixes place the rest freely — and the top-K pool guarantees a starting point that respects “left of”."},
-  {id:"C",idx:749,prompt:"seven candles to the right of four red toys on top of five sparkling cookies",
-   scores:{bon16:[3,10],csvd:[4,10],boss16:[7,10],boss20:[7,10]},
-   why:"Two nested spatial relations stress AR sequential dependency: one wrong early-token commitment breaks the whole layout. BoN-16 has objects but no coherent structure; BOSS-16 produces the layered scene — cookies at the base, red toys stacked on top, candles to the side with the correct count. Exactly the Position-skill regime where the per-skill table shows +32.6 pp on hard prompts."}
+  {id:"A",model:"UniAR-RL",prompt:"five checkered dogs and a green giraffe",
+   scores:{bon16:[4,6],csvd:[3,6],boss16:[6,6]},
+   why:"Count and attribute binding in a single roll: BoN-16 must nail the checkered coats, the dogs' count and exactly one green giraffe at once, and CSVD copies the same early layout flaw into every branch. BOSS keeps a Phase-1 scaffold with the right animals and re-rolls suffixes until the coats are checkered and a single green giraffe stands — 6/6 under the external judge, the Count/Attribute side of the per-skill table."},
+  {id:"B",model:"UniAR-RL",prompt:"two umbrellas in front of four spotted birds in front of three glass koalas",
+   scores:{bon16:[6,10],csvd:[6,10],boss16:[9,10]},
+   why:"Two nested “in front of” relations: BoN and CSVD stack the three groups vertically instead of resolving the depth ordering. BOSS's prefix commits to a coherent layout and suffix regeneration seats birds and koalas relative to the umbrellas — 9/10, exactly the Position regime where the per-skill table shows +32.6 pp on hard prompts."},
+  {id:"C",model:"UniAR-SFT",prompt:"a glass dog in front of a bagel",
+   scores:{bon16:[3,6],csvd:[3,6],boss16:[5,6]},
+   why:"Object existence plus a spatial relation: only BOSS renders the bagel at all. BoN and CSVD fold the bagel into the glass or drop it entirely, because one wrong early-token commitment breaks the whole scene. BOSS's distinct Phase-1 basins keep a candidate where the bagel exists, and suffix refinement seats the dog in front of it — 5/6 versus 3/6."}
 ];
 const METHODS = [
   {key:"bon16",label:"BoN-16"},{key:"csvd",label:"CSVD P1K4"},
-  {key:"boss16",label:"BOSS-16",ours:true},{key:"boss20",label:"BOSS-20",ours:true}
+  {key:"boss16",label:"BOSS-16",ours:true}
 ];
 const BIB = `@inproceedings{tang2027boss,
   title     = {When Does Test-Time Compute Help? Diversity-Preserving Search
@@ -1212,11 +1211,11 @@ if (reduced){ $("#ex-anim").checked = false; }
 
 /* ============================== gallery ============================== */
 (function(){
-  const stage=$("#gal-stage"), imgs=$("#gal-imgs"), chip=$("#gal-chip"), mname=$("#gal-mname"),
+  const stage=$("#gal-stage"), imgs=$("#gal-imgs"), mname=$("#gal-mname"),
         cid=$("#gal-cid"), idx=$("#gal-idx"), prompt=$("#gal-prompt"), why=$("#gal-why"),
         methods=$("#gal-methods"), dots=$("#gal-dots");
   let ci=0, mk="boss16", split=false, galVisible=false;
-  CASES.forEach(c=>METHODS.forEach(m=>{ const im=new Image(); im.src=`assets/cases/case${c.id}_${c.idx}_${m.key}.png`; }));
+  CASES.forEach(c=>METHODS.forEach(m=>{ const im=new Image(); im.src=`assets/figures/cases/case${c.id}_${m.key}.png`; }));
   METHODS.forEach(m=>{
     const b=document.createElement("button");
     b.className="gm"+(m.ours?" ours":""); b.type="button"; b.dataset.key=m.key;
@@ -1238,7 +1237,7 @@ if (reduced){ $("#ex-anim").checked = false; }
   function render(){
     const c=CASES[ci];
     cid.textContent=c.id;
-    idx.textContent=`prompt #${c.idx} · Janus-Pro 7B · Qwen-3.5-9B judge`;
+    idx.textContent=`Figure 4 · case ${c.id} · ${c.model} · Qwen-3.5-9B judge`;
     prompt.textContent="“"+c.prompt+"”";
     why.textContent=c.why;
     [...methods.children].forEach((b,i)=>{
@@ -1248,15 +1247,16 @@ if (reduced){ $("#ex-anim").checked = false; }
     });
     [...dots.children].forEach((d,i)=>d.classList.toggle("on",i===ci));
     if (split){
-      imgs.innerHTML = ["bon16","boss16"].map(k=>`<img src="assets/cases/case${c.id}_${c.idx}_${k}.png" alt="${k==="bon16"?"BoN-16":"BOSS-16"} selection for case ${c.id}" class="on">`).join("");
-      chip.style.display="none"; mname.style.display="none";
+      imgs.innerHTML = ["bon16","boss16"].map(k=>`<img src="assets/figures/cases/case${c.id}_${k}.png" alt="${k==="bon16"?"BoN-16":"BOSS-16"} selection for case ${c.id}" class="on">`).join("");
+      mname.style.display="none";
+      const sb=c.scores.bon16, so=c.scores.boss16;
+      $("#gal-sl-l").textContent=`BoN-16 · ${sb[0]}/${sb[1]}`;
+      $("#gal-sl-r").textContent=`BOSS-16 (ours) · ${so[0]}/${so[1]}`;
     } else {
       const s=c.scores[mk], m=METHODS.find(x=>x.key===mk);
-      imgs.innerHTML = `<img src="assets/cases/case${c.id}_${c.idx}_${mk}.png" alt="${m.label} selection for case ${c.id}: ${c.prompt}" class="on">`;
-      chip.style.display=""; mname.style.display="";
-      chip.className="gal-chip "+scoreClass(s);
-      chip.textContent=`Qwen ${s[0]}/${s[1]}`;
-      mname.className="gal-mname"+(m.ours?" ours":"");
+      imgs.innerHTML = `<img src="assets/figures/cases/case${c.id}_${mk}.png" alt="${m.label} selection for case ${c.id}: ${c.prompt}" class="on">`;
+      mname.style.display="";
+      mname.className="gal-mname "+scoreClass(s)+(m.ours?" ours":"");
       mname.textContent=m.label+(m.ours?" (ours)":"");
     }
   }
